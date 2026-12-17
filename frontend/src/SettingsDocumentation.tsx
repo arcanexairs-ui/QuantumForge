@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Canvas} from '@react-three/fiber'
 import {Float,OrbitControls,Stars} from '@react-three/drei'
-import {Activity,BookOpen,CheckCircle2,CircleHelp,Code2,Database,Info,RefreshCw,ShieldCheck,SlidersHorizontal,Terminal,Workflow} from 'lucide-react'
+import {BookOpen,CheckCircle2,CircleHelp,Code2,Database,Info,RefreshCw,ShieldCheck,SlidersHorizontal,Terminal,Workflow} from 'lucide-react'
 type Probe={name:string;ok:boolean;detail:string}
 function DocsScene(){return <Canvas camera={{position:[0,0,5.2],fov:44}} dpr={[1,1.5]}><color attach="background" args={['#080d19']}/><ambientLight intensity={.6}/><pointLight position={[2,2,3]} intensity={25} color="#8d7aff"/><pointLight position={[-2,-2,2]} intensity={13} color="#4bd9c2"/><Stars radius={30} depth={18} count={650} factor={1.5} fade/><Float speed={.7} rotationIntensity={.25} floatIntensity={.2}><mesh><icosahedronGeometry args={[1.05,1]}/><meshStandardMaterial color="#3b356f" emissive="#5749a8" emissiveIntensity={.55} wireframe/></mesh><mesh><icosahedronGeometry args={[.62,2]}/><meshStandardMaterial color="#4bd9c2" metalness={.7} roughness={.2} emissive="#15584e" emissiveIntensity={.7}/></mesh></Float><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[1.65,.009,8,120]}/><meshBasicMaterial color="#7169ad"/></mesh><OrbitControls enablePan={false} autoRotate autoRotateSpeed={.2} minDistance={3.5} maxDistance={8}/></Canvas>}
 const sections=[{id:'overview',label:'System overview',icon:BookOpen},{id:'math',label:'Mathematical model',icon:SlidersHorizontal},{id:'api',label:'API reference',icon:Code2},{id:'data',label:'Data & limitations',icon:Database},{id:'repro',label:'Reproducibility',icon:Workflow}]
