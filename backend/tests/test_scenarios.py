@@ -41,3 +41,22 @@ def test_generator_rejects_non_psd_equicorrelation():
 def test_missing_dataset_is_rejected():
     with pytest.raises(ValueError, match="not found"):
         load_dataset("missing-dataset-id")
+
+
+def test_exact_optimizer_uses_saved_dataset_statistics():
+    from quantumforge.portfolio import exact_optimize
+
+    dataset = generate_dataset("optimizer integration", ["X", "Y", "Z"], 100, 123, "normal", .001, .02, .15, False)
+    result = exact_optimize(["X", "Y", "Z"], 2, .35, dataset_id=dataset["id"])
+    assert result["cardinality"] == 2
+    assert set(result["selected_assets"]).issubset({"X", "Y", "Z"})
+    assert result["evaluated_candidates"] == 3
+
+
+def test_qaoa_uses_saved_dataset_for_exact_reference():
+    from quantumforge.quantum import run_qaoa
+
+    dataset = generate_dataset("qaoa integration", ["X", "Y", "Z"], 100, 321, "normal", .001, .02, .15, False)
+    result = run_qaoa(["X", "Y", "Z"], 2, .35, shots=128, grid_points=6, seed=5, dataset_id=dataset["id"])
+    assert result["exact_reference"]["selected_assets"]
+    assert result["method"] == "qaoa_numpy_statevector_p1"
