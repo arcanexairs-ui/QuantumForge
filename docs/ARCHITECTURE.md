@@ -50,3 +50,10 @@ The benchmark is intentionally bounded to 2–8 assets and 2–8 repetitions. Ru
 The `POST /api/risk` endpoint reports annualized sample covariance and correlation matrices, equal-weight portfolio volatility and expected return, pairwise correlation edges, Euler volatility risk contributions, and a 17×17 two-weight volatility diagnostic slice. The Risk Analytics dashboard renders the correlation network as an interactive Three.js scene and exposes the matrices and risk attribution alongside it.
 
 The basket uses the first `cardinality` assets in the submitted ordered asset list at equal weights. All remaining assets are shown as excluded nodes with zero portfolio weight. The two-dimensional surface is a diagnostic allocation slice, not an efficient frontier or an optimized allocation. Inputs remain deterministic synthetic returns; these analytics are educational and are not investment advice.
+
+
+## Synthetic backtesting
+
+The `POST /api/backtest` endpoint simulates an equal-weight basket containing the first cardinality assets in the submitted ordered list and compares it with an equal-weight benchmark containing the full submitted universe. Both portfolios experience daily weight drift and rebalance to equal weights at the configured interval. The response includes cumulative value paths, drawdowns, 21-day rolling annualized volatility, total return, CAGR, annualized volatility, Sharpe ratio, Sortino ratio, and maximum drawdown.
+
+The simulation uses deterministic synthetic returns, 252-day annualization, a 2% annual risk-free-rate assumption, and an illustrative starting capital amount. The strategy is intentionally a transparent equal-weight baseline rather than an optimizer-generated allocation. It excludes transaction costs, taxes, slippage, liquidity constraints, and market impact. The user interface labels the experiment as synthetic and educational; its output must not be interpreted as actual historical performance or investment guidance.
