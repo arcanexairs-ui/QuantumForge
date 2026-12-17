@@ -509,3 +509,6 @@ html[data-qf-motion="off"] *,html[data-qf-motion="off"] *::before,html[data-qf-m
 .qf-registry-detail-meta{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
 .qf-registry-detail-meta span{padding:6px 8px;border:1px solid #303b53;border-radius:5px;background:#111a29;color:#9eabc0;font:7px 'DM Mono'}
 @media(max-width:600px){.qf-registry-filters{grid-template-columns:1fr}.qf-registry-summary{flex-wrap:wrap}}
+
+.qf-registry-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+@media(max-width:560px){.qf-registry-actions{width:100%}.qf-registry-actions button{flex:1;justify-content:center}}
