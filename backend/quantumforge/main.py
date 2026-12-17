@@ -72,7 +72,7 @@ def qubo(request: OptimizeRequest):
     if request.cardinality > len(request.assets):
         raise HTTPException(status_code=422, detail="Cardinality cannot exceed selected asset count.")
     try:
-        means, covariance = statistics(request.assets)
+        means, covariance = statistics(request.assets, request.dataset_id)
         return build_qubo(request.assets, means, covariance, request.cardinality,
                           request.risk_aversion, request.penalty)
     except ValueError as exc:
