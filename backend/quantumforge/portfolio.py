@@ -36,12 +36,30 @@ def portfolio_metrics(indices: tuple[int, ...], means: np.ndarray, covariance: n
 
 def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
                cardinality: int, risk_aversion: float, penalty: float | None = None) -> dict:
-    """Minimize -mu*x + risk*x'cov*x + A(sum(x)-k)^2 for binary x."""
+    """Minimize -mu·x + λxᵀΣx + A(Σx-k)² for binary x.
+
+    The default A is conservatively bounded so every infeasible bitstring has
+    higher energy than every feasible bitstring for the supplied finite inputs.
+    A user-supplied penalty below that bound is rejected rather than silently
+    weakening the cardinality constraint.
+    """
     n = len(assets)
     if not 1 <= cardinality <= n:
         raise ValueError("Cardinality must be between 1 and the number of assets.")
-    scale = float(np.max(np.abs(means)) + risk_aversion * np.max(np.abs(covariance)) + 1.0)
-    strength = float(penalty if penalty is not None else scale * (n + 1))
+    if len(set(assets)) != n:
+        raise ValueError("Asset symbols must be unique.")
+    if risk_aversion < 0:
+        raise ValueError("Risk aversion cannot be negative.")
+    max_mean = float(np.max(np.abs(means)))
+    max_covariance = float(np.max(np.abs(covariance)))
+    objective_bound = n * max_mean + risk_aversion * n * n * max_covariance
+    minimum_safe_penalty = 2.0 * objective_bound + 1.0
+    strength = float(penalty if penalty is not None else minimum_safe_penalty)
+    if not np.isfinite(strength) or strength < minimum_safe_penalty:
+        raise ValueError(
+            f"Penalty must be finite and at least {minimum_safe_penalty:.8g} "
+            "to guarantee the cardinality constraint for this instance."
+        )
     linear: dict[str, float] = {}
     quadratic: dict[str, float] = {}
     for i, name in enumerate(assets):
@@ -49,7 +67,7 @@ def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
                              + strength * (1 - 2 * cardinality))
     for i in range(n):
         for j in range(i + 1, n):
-            # x' Sigma x has symmetric off-diagonal contribution 2*cov_ij*x_i*x_j.
+            # xᵀΣx has symmetric off-diagonal contribution 2*cov_ij*x_i*x_j.
             quadratic[f"{assets[i]}|{assets[j]}"] = float(
                 2 * risk_aversion * covariance[i, j] + 2 * strength
             )
@@ -67,8 +85,6 @@ def exact_optimize(assets: list[str], cardinality: int, risk_aversion: float,
     evaluated = 0
     for selected in combinations(range(len(assets)), cardinality):
         evaluated += 1
-        x = np.zeros(len(assets), dtype=float)
-        x[list(selected)] = 1.0
         energy = float(sum(qubo["linear"][assets[i]] for i in selected))
         energy += float(sum(qubo["quadratic"][f"{assets[i]}|{assets[j]}"]
                             for i, j in combinations(selected, 2)))
