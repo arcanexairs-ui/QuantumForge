@@ -6,6 +6,7 @@ class OptimizeRequest(BaseModel):
     cardinality: int = Field(default=2, ge=1, le=12)
     risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
     penalty: float | None = Field(default=None, gt=0.0)
+    dataset_id: str | None = None
 
 
 class QAOARequest(OptimizeRequest):
