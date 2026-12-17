@@ -1,0 +1,28 @@
+import numpy as np
+
+from quantumforge.research import _layered_state, _xy_mixer
+
+
+def test_xy_mixer_preserves_norm_and_hamming_weight():
+    n = 4
+    state = np.zeros(1 << n, dtype=np.complex128)
+    feasible = [i for i in range(1 << n) if i.bit_count() == 2]
+    state[feasible] = 1 / np.sqrt(len(feasible))
+    mixed = _xy_mixer(state, n, 0.37)
+    assert np.isclose(np.linalg.norm(mixed), 1.0)
+    assert all(abs(mixed[i]) < 1e-12 for i in range(1 << n) if i.bit_count() != 2)
+
+
+def test_xy_layered_state_stays_in_feasible_subspace():
+    energies = np.linspace(-1, 2, 16)
+    state = _layered_state(energies, 4, [0.2, 0.7], [0.3, 0.4], "xy", 2)
+    probabilities = np.abs(state) ** 2
+    assert np.isclose(probabilities.sum(), 1.0)
+    assert np.isclose(sum(probabilities[i] for i in range(16) if i.bit_count() == 2), 1.0)
+    assert np.isclose(sum(probabilities[i] for i in range(16) if i.bit_count() != 2), 0.0)
+
+
+def test_x_mixer_layered_state_is_normalized():
+    energies = np.linspace(-1, 2, 8)
+    state = _layered_state(energies, 3, [0.2], [0.3], "x", 1)
+    assert np.isclose(np.linalg.norm(state), 1.0)
