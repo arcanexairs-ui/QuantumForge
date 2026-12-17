@@ -12,6 +12,8 @@ from quantumforge.scenarios import generate_dataset, list_datasets, load_dataset
 from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest, StressTestRequest, QAOAResearchRequest
 from quantumforge.research import run_research
 from quantumforge.stress import run_stress_test
+from quantumforge.compare import run_comparison
+from quantumforge.models import AlgorithmComparisonRequest
 
 app = FastAPI(
     title="QuantumForge API",
@@ -219,6 +221,17 @@ def qaoa_research(request: QAOAResearchRequest):
             request.assets, request.cardinality, request.risk_aversion,
             request.depth, request.mixer, request.optimizer, request.shots,
             request.seed, request.grid_points, request.readout_error,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/algorithms/compare")
+def algorithms_compare(request: AlgorithmComparisonRequest):
+    try:
+        return run_comparison(
+            request.assets, request.cardinality, request.risk_aversion,
+            request.trials, request.steps, request.seed,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
