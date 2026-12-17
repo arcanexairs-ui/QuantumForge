@@ -17,10 +17,10 @@ const gateSet: Gate[] = [
 function GateBlock({ gate, active, onSelect }: { gate: Gate; active: boolean; onSelect: (gate: Gate) => void }) {
   const ref = useRef<THREE.Group>(null!)
   const [hovered, setHovered] = useState(false)
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!ref.current) return
     const target = hovered || active ? 1.14 : 1
-    const next = THREE.MathUtils.damp(ref.current.scale.x, target, 8, state.clock.getDelta())
+    const next = THREE.MathUtils.damp(ref.current.scale.x, target, 8, delta)
     ref.current.scale.setScalar(next)
     ref.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.65 + gate.x) * 0.055
   })
@@ -128,7 +128,7 @@ function ParticleField({ count = 560 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null!)
   useFrame((state) => { if (ref.current) ref.current.rotation.y = state.clock.elapsedTime * 0.012 })
   return <points ref={ref}>
-    <bufferGeometry><bufferAttribute attach="attributes-position" args={[points, 3]} count={count} itemSize={3} /></bufferGeometry>
+    <bufferGeometry><bufferAttribute attach="attributes-position" args={[points, 3]} /></bufferGeometry>
     <pointsMaterial color="#8198db" size={0.025} transparent opacity={0.52} sizeAttenuation depthWrite={false} />
   </points>
 }
