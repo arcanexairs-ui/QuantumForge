@@ -59,7 +59,6 @@ def generate_dataset(name: str, assets: list[str], periods: int, seed: int,
     vols = np.full(n, volatility)
     if regime_shift:
         split = periods // 2
-        means[None, :]
         samples[split:] *= 1.8
         samples[split:] += 0.0002 / volatility
     returns = means + vols * samples
