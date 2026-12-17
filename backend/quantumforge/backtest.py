@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from quantumforge.data import ASSET_NAMES, sample_returns
+from quantumforge.data import sample_returns
 from quantumforge.scenarios import load_dataset
 
 
@@ -78,7 +78,7 @@ def run_backtest(
     try:
         indices = [available.index(symbol) for symbol in assets]
     except ValueError as exc:
-        raise ValueError(f"Unknown asset. Available assets: {', '.join(ASSET_NAMES)}") from exc
+        raise ValueError(f"Unknown asset. Available assets: {', '.join(available)}") from exc
 
     universe_returns = all_returns[:, indices]
     strategy_assets = assets[:cardinality]
