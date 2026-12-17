@@ -86,3 +86,8 @@ The `POST /api/qaoa/research` endpoint supports depth p=1–3 on 2–8 qubits. T
 At p=1, a two-dimensional gamma/beta grid can be exhaustively scanned. For p=1–3, a deterministic bounded coordinate-search heuristic is also available; it is not guaranteed to find a global optimum. The optional noise control applies independent classical bit flips at readout only. It does not model gate depolarization, amplitude damping, decoherence, crosstalk, or hardware calibration.
 
 Each run records optimized angles, probability mass on feasible states, exact-solution probability, sampled feasibility, state histogram, objective gap, and the exact classical enumeration reference. Results are saved in the local Experiment Registry. The backend uses a NumPy statevector, small registers, and generated synthetic inputs; no hardware execution or quantum advantage is claimed.
+
+
+## Experiment Registry persistence
+
+The local SQLite Experiment Registry stores dataset evaluations, stress-test batches, QAOA research runs, Classical-vs-QAOA benchmarks, synthetic backtests, algorithm comparisons, and manually saved optimizer runs. Benchmark, backtest, and algorithm-comparison services persist their completed result together with the configuration and optional Data Foundry dataset ID. The registry is searchable by run name, type, or dataset identifier and can be filtered by experiment type. Records remain on the local machine in `quantumforge.sqlite3`; they are not synchronized to a cloud service. Large result payloads, including time-series and trial details, are stored as JSON for reproducibility.
