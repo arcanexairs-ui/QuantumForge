@@ -82,3 +82,15 @@ class ExperimentSaveRequest(BaseModel):
     dataset_id: str | None = None
     config: dict = Field(default_factory=dict)
     result: dict = Field(default_factory=dict)
+
+
+class StressTestRequest(BaseModel):
+    assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=8)
+    cardinality: int = Field(default=2, ge=1, le=8)
+    scenarios: int = Field(default=6, ge=2, le=20)
+    periods: int = Field(default=252, ge=60, le=1000)
+    seed: int = Field(default=20261217, ge=0, le=2**32 - 1)
+    distributions: list[str] = Field(default_factory=lambda: ["normal", "student_t", "fat_tail"], min_length=1, max_length=3)
+    risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
+    shots: int = Field(default=512, ge=128, le=2048)
+    grid_points: int = Field(default=8, ge=6, le=12)
