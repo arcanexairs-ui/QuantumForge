@@ -36,7 +36,7 @@ def portfolio_metrics(indices: tuple[int, ...], means: np.ndarray, covariance: n
 
 def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
                cardinality: int, risk_aversion: float, penalty: float | None = None) -> dict:
-    """Minimize -mu·x + λxᵀΣx + A(Σx-k)² for binary x.
+    """Minimize -μ·(x/k) + λ(x/k)ᵀΣ(x/k) + A(Σx-k)² for binary x.
 
     The default A is conservatively bounded so every infeasible bitstring has
     higher energy than every feasible bitstring for the supplied finite inputs.
@@ -52,7 +52,8 @@ def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
         raise ValueError("Risk aversion cannot be negative.")
     max_mean = float(np.max(np.abs(means)))
     max_covariance = float(np.max(np.abs(covariance)))
-    objective_bound = n * max_mean + risk_aversion * n * n * max_covariance
+    objective_bound = (n * max_mean / cardinality
+                       + risk_aversion * n * n * max_covariance / (cardinality * cardinality))
     minimum_safe_penalty = 2.0 * objective_bound + 1.0
     strength = float(penalty if penalty is not None else minimum_safe_penalty)
     if not np.isfinite(strength) or strength < minimum_safe_penalty:
@@ -63,13 +64,14 @@ def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
     linear: dict[str, float] = {}
     quadratic: dict[str, float] = {}
     for i, name in enumerate(assets):
-        linear[name] = float(-means[i] + risk_aversion * covariance[i, i]
+        linear[name] = float(-means[i] / cardinality
+                             + risk_aversion * covariance[i, i] / (cardinality * cardinality)
                              + strength * (1 - 2 * cardinality))
     for i in range(n):
         for j in range(i + 1, n):
             # xᵀΣx has symmetric off-diagonal contribution 2*cov_ij*x_i*x_j.
             quadratic[f"{assets[i]}|{assets[j]}"] = float(
-                2 * risk_aversion * covariance[i, j] + 2 * strength
+                2 * risk_aversion * covariance[i, j] / (cardinality * cardinality) + 2 * strength
             )
     return {"variables": assets, "linear": linear, "quadratic": quadratic,
             "penalty_strength": strength,
