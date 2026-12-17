@@ -2,8 +2,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from quantumforge.data import ASSET_NAMES, price_history
-from quantumforge.models import OptimizeRequest
+from quantumforge.models import OptimizeRequest, QAOARequest
 from quantumforge.portfolio import build_qubo, exact_optimize, statistics
+from quantumforge.quantum import run_qaoa
 
 app = FastAPI(
     title="QuantumForge API",
@@ -65,5 +66,26 @@ def qubo(request: OptimizeRequest):
         means, covariance = statistics(request.assets)
         return build_qubo(request.assets, means, covariance, request.cardinality,
                           request.risk_aversion, request.penalty)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+
+@app.post("/api/qaoa")
+def qaoa(request: QAOARequest):
+    if len(set(request.assets)) != len(request.assets):
+        raise HTTPException(status_code=422, detail="Asset symbols must be unique.")
+    if request.cardinality > len(request.assets):
+        raise HTTPException(status_code=422, detail="Cardinality cannot exceed selected asset count.")
+    try:
+        return run_qaoa(
+            request.assets,
+            request.cardinality,
+            request.risk_aversion,
+            request.shots,
+            request.grid_points,
+            request.seed,
+            request.penalty,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
