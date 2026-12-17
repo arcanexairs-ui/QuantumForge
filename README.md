@@ -2,28 +2,28 @@
 
 **A local-first research workbench for classical and quantum-inspired portfolio optimization.**
 
-QuantumForge is an educational research prototype for constructing small constrained portfolios, translating the objective into a QUBO, and comparing an exact classical baseline with future quantum-simulation experiments.
+QuantumForge is an educational research prototype for constructing small constrained portfolios, translating the objective into a QUBO, and comparing exact classical enumeration with a local QAOA statevector simulation.
 
 > **Research disclaimer:** QuantumForge is a simulator and educational research tool. It does not provide investment advice, execute trades, or establish quantum advantage. Results are sensitive to assumptions, data quality, solver settings, and simulation limits.
 
 ## Current milestone
 
-The first milestone focuses on a reproducible 3-asset experiment:
+The current milestone supports reproducible small-universe experiments (up to 8 assets for the local statevector QAOA path):
 
 1. Load a deterministic sample price series.
 2. Estimate simple daily returns, expected returns, and covariance.
 3. Formulate a long-only, cardinality-constrained binary portfolio objective.
 4. Solve it exactly by exhaustive enumeration for a small asset universe.
 5. Inspect the QUBO coefficients and exact classical solution in the dashboard.
+6. Run a depth-one QAOA ansatz using a local NumPy statevector simulator, finite gamma/beta grid search, and reproducible shot sampling.
+7. Compare sampled feasible solutions and measurement probabilities with the exact classical reference.
 
-A QAOA circuit adapter is planned but is **not implemented yet**. The current application does not claim to run a quantum circuit.
-
-The exact classical solver is the ground-truth baseline for small instances. A simulator result is not evidence of a quantum speedup.
+The current QAOA implementation is a noiseless statevector simulation of a mathematical circuit ansatz; it does not use Qiskit, Aer, or quantum hardware. It is limited to 2–8 assets and depth p=1. Parameter selection uses a finite grid, not a gradient-based optimizer. The exact classical solver remains the reference optimum for small instances. A simulator result is not evidence of a quantum speedup.
 
 ## Architecture
 
 - `frontend/`: React + TypeScript + Vite research dashboard.
-- `backend/`: FastAPI service, deterministic sample data, portfolio math, QUBO construction, and exact classical solver.
+- `backend/`: FastAPI service, deterministic sample data, portfolio math, QUBO construction, exact classical solver, and NumPy QAOA statevector simulator.
 - `docs/`: architecture and experiment methodology.
 
 ## Local development
@@ -45,7 +45,7 @@ uvicorn quantumforge.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
 
-Quantum dependencies are not needed for the current milestone. The optional dependency group is reserved for the planned QAOA integration.
+No external quantum SDK or API key is needed for the current QAOA simulator. Optional Qiskit dependencies remain available for a future independent Qiskit/Aer adapter.
 
 ### Frontend
 
@@ -76,9 +76,9 @@ npm run build
 - [x] Repository and architecture baseline
 - [x] Deterministic sample data and portfolio statistics
 - [x] QUBO objective and exhaustive classical baseline
-- [ ] Optional local QAOA simulation
+- [x] Local depth-one QAOA statevector simulation and shot sampling
 - [x] Interactive dashboard and optimizer controls
-- [ ] Classical-vs-quantum experiment report
+- [ ] Expanded classical-vs-QAOA benchmark report
 - [ ] Risk analytics and reproducibility improvements
 - [ ] Expanded 3D research visualizations
 
