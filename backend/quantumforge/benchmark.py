@@ -6,6 +6,7 @@ from time import perf_counter
 
 from quantumforge.portfolio import exact_optimize
 from quantumforge.quantum import run_qaoa
+from quantumforge.scenarios import save_experiment
 
 
 def run_benchmark(
@@ -65,7 +66,7 @@ def run_benchmark(
     valid_gaps = [t["absolute_objective_gap"] for t in trials if t["absolute_objective_gap"] is not None]
     valid_relative = [t["relative_objective_gap"] for t in trials if t["relative_objective_gap"] is not None]
     times = [t["elapsed_seconds"] for t in trials]
-    return {
+    result = {
         "method": "repeated_qaoa_numpy_statevector_p1_vs_exact_enumeration",
         "simulator": "NumPy noiseless statevector · depth p=1",
         "configuration": {
@@ -99,6 +100,7 @@ def run_benchmark(
             "total_parameter_evaluations": repetitions * grid_points * grid_points,
         },
         "trials": trials,
+        "data_mode": "saved_synthetic_dataset" if dataset_id else "deterministic_synthetic",
         "interpretation": (
             "This is a small-instance software benchmark, not a quantum-advantage test. "
             "The exact solver enumerates only feasible subsets; QAOA uses a noiseless "
@@ -107,3 +109,6 @@ def run_benchmark(
             "together; do not interpret these measurements as evidence of hardware speedup."
         ),
     }
+    save_experiment("Classical vs QAOA benchmark", "benchmark", dataset_id,
+                    result["configuration"], result)
+    return result
