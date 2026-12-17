@@ -233,7 +233,7 @@ def algorithms_compare(request: AlgorithmComparisonRequest):
     try:
         return run_comparison(
             request.assets, request.cardinality, request.risk_aversion,
-            request.trials, request.steps, request.seed,
+            request.trials, request.steps, request.seed, request.dataset_id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
