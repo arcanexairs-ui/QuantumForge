@@ -222,7 +222,7 @@ def qaoa_research(request: QAOAResearchRequest):
         return run_research(
             request.assets, request.cardinality, request.risk_aversion,
             request.depth, request.mixer, request.optimizer, request.shots,
-            request.seed, request.grid_points, request.readout_error,
+            request.seed, request.grid_points, request.readout_error, request.dataset_id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
