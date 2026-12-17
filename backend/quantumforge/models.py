@@ -46,3 +46,7 @@ class BenchmarkRequest(QAOARequest):
     repetitions: int = Field(default=5, ge=2, le=8)
     shots: int = Field(default=1024, ge=128, le=5000)
     grid_points: int = Field(default=12, ge=6, le=24)
+
+
+class RiskRequest(OptimizeRequest):
+    pass
