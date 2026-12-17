@@ -50,3 +50,9 @@ class BenchmarkRequest(QAOARequest):
 
 class RiskRequest(OptimizeRequest):
     pass
+
+
+class BacktestRequest(OptimizeRequest):
+    periods: int = Field(default=252, ge=60, le=504)
+    rebalance_every: int = Field(default=21, ge=1, le=63)
+    initial_capital: float = Field(default=100000.0, ge=100.0, le=10000000.0)
