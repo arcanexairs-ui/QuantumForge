@@ -19,7 +19,7 @@ export default function DataFoundry(){
  }
  async function evaluate(){
   setEvaluating(true);setError('')
-  try{const r=await fetch('/api/datasets/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset_id:selected,cardinality})});const j=await r.json();if(!r.ok)throw Error(j.detail??'Evaluation failed');setEvaluation(j);await fetch('/api/experiments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Dataset stress test · '+(datasets.find(d=>d.id===selected)?.name??'Generated'),kind:'dataset_evaluation',dataset_id:selected,config:{cardinality},result:j})})}catch(e){setError(e instanceof Error?e.message:'Evaluation failed')}finally{setEvaluating(false)}
+  try{const r=await fetch('/api/datasets/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset_id:selected,cardinality})});const j=await r.json();if(!r.ok)throw Error(j.detail??'Evaluation failed');setEvaluation(j);const saved=await fetch('/api/experiments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Dataset stress test · '+(datasets.find(d=>d.id===selected)?.name??'Generated'),kind:'dataset_evaluation',dataset_id:selected,config:{cardinality},result:j})});if(!saved.ok){const payload=await saved.json().catch(()=>({}));throw Error(payload.detail??'Evaluation completed, but its experiment record could not be saved. Retry saving from the registry.')}}catch(e){setError(e instanceof Error?e.message:'Evaluation failed')}finally{setEvaluating(false)}
  }
  const current=datasets.find(d=>d.id===selected)
  return <div className="qf-foundry-page">
