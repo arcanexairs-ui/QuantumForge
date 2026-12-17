@@ -17,6 +17,7 @@ def run_benchmark(
     grid_points: int = 12,
     seed: int = 2026,
     penalty: float | None = None,
+    dataset_id: str | None = None,
 ) -> dict:
     """Compare exact enumeration with repeated seeded p=1 statevector experiments."""
     if not 2 <= len(assets) <= 8:
@@ -29,7 +30,7 @@ def run_benchmark(
         raise ValueError("Cardinality must be between 1 and the number of assets.")
 
     classical_start = perf_counter()
-    exact = exact_optimize(assets, cardinality, risk_aversion, penalty)
+    exact = exact_optimize(assets, cardinality, risk_aversion, penalty, dataset_id)
     classical_seconds = perf_counter() - classical_start
 
     trials: list[dict] = []
@@ -37,7 +38,7 @@ def run_benchmark(
         started = perf_counter()
         result = run_qaoa(
             assets, cardinality, risk_aversion, shots, grid_points,
-            seed + index, penalty,
+            seed + index, penalty, dataset_id,
         )
         elapsed = perf_counter() - started
         sample_energy = result["objective_value"]
@@ -76,6 +77,7 @@ def run_benchmark(
             "grid_points_per_angle": grid_points,
             "parameter_evaluations_per_run": grid_points * grid_points,
             "seed_start": seed,
+            "dataset_id": dataset_id,
         },
         "classical": {
             "method": exact["method"],
