@@ -25,7 +25,7 @@ QuantumForge is an educational software-research prototype. It formulates small 
 
 ## Shared synthetic dataset workflow
 
-Generate a dataset in Data Foundry and mark it as the active research dataset. Portfolio Construction, Optimizer Runs, Classical-vs-QAOA Benchmark, QAOA Research and Algorithm Comparison can select that saved dataset. The backend derives means and covariance from the saved return matrix and uses the same dataset for the exact reference where applicable. The active dataset ID is stored in browser localStorage; dataset rows and experiment records are stored in a local SQLite database at the repository root.
+Generate a dataset in Data Foundry and mark it as the active research dataset. Portfolio Construction, Optimizer Runs, Classical-vs-QAOA Benchmark, Risk Analytics, Backtesting, QAOA Research and Algorithm Comparison can select that saved dataset. Backtesting uses the saved return path directly; the solver and analytics workspaces derive statistics from the same saved return matrix. The backend derives means and covariance from the saved return matrix and uses the same dataset for the exact reference where applicable. The active dataset ID is stored in browser localStorage; dataset rows and experiment records are stored in a local SQLite database at the repository root.
 
 ## Mathematical formulation
 
