@@ -115,4 +115,4 @@ def test_qubo_feasible_energy_matches_equal_weight_portfolio_objective():
     expected_return, volatility = portfolio_metrics(selected, means, covariance)
     energy = sum(qubo["linear"][assets[i]] for i in selected)
     energy += qubo["quadratic"]["AURORA|PULSE"]
-    assert energy == pytest.approx(-expected_return + risk_aversion * volatility**2)
+    assert energy + qubo["penalty_strength"] * cardinality**2 == pytest.approx(\n        -expected_return + risk_aversion * volatility**2\n    )
