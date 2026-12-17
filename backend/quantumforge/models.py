@@ -56,3 +56,29 @@ class BacktestRequest(OptimizeRequest):
     periods: int = Field(default=252, ge=60, le=504)
     rebalance_every: int = Field(default=21, ge=1, le=63)
     initial_capital: float = Field(default=100000.0, ge=100.0, le=10000000.0)
+
+
+class DatasetGenerateRequest(BaseModel):
+    name: str = Field(default="Scenario dataset", min_length=1, max_length=80)
+    assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=12)
+    periods: int = Field(default=252, ge=60, le=2000)
+    seed: int = Field(default=20261217, ge=0, le=2**32 - 1)
+    distribution: str = Field(default="normal")
+    mean_daily: float = Field(default=0.0005, ge=-0.5, le=0.5)
+    volatility: float = Field(default=0.012, ge=0.001, le=0.25)
+    correlation: float = Field(default=0.3, ge=-0.9, le=0.9)
+    regime_shift: bool = False
+
+
+class DatasetEvaluateRequest(BaseModel):
+    dataset_id: str
+    cardinality: int = Field(default=2, ge=1, le=12)
+    risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
+
+
+class ExperimentSaveRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    kind: str = Field(min_length=1, max_length=40)
+    dataset_id: str | None = None
+    config: dict = Field(default_factory=dict)
+    result: dict = Field(default_factory=dict)
