@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import AmbientResearchScene from './AmbientResearchScene'
 import { Activity, Atom, BarChart3, Clock3, Gauge, Play, RefreshCw, ShieldCheck, Target } from 'lucide-react'
 
-type Dataset={id:string;name:string;symbols:string[];observations:number}\ntype Trial = {
+type Dataset={id:string;name:string;symbols:string[];observations:number}
+type Trial = {
   run: number; seed: number; elapsed_seconds: number; selected_assets: string[]
   bitstring: string; sample_objective: number | null; absolute_objective_gap: number | null
   relative_objective_gap: number | null; feasible_probability: number; feasible_shots: number
@@ -18,14 +19,18 @@ const fmt = (v:number) => v.toFixed(4)
 const ms = (v:number) => v < 1 ? `${(v*1000).toFixed(1)} ms` : `${v.toFixed(3)} s`
 
 export default function BenchmarkLab() {
-  const [assets,setAssets] = useState(['AURORA','NOVA','PULSE'])\n  const [datasets,setDatasets] = useState<Dataset[]>([])\n  const [datasetId,setDatasetId] = useState(()=>localStorage.getItem('qf-active-dataset')??'')
+  const [assets,setAssets] = useState(['AURORA','NOVA','PULSE'])
+  const [datasets,setDatasets] = useState<Dataset[]>([])
+  const [datasetId,setDatasetId] = useState(()=>localStorage.getItem('qf-active-dataset')??'')
   const [cardinality,setCardinality] = useState(2)
   const [risk,setRisk] = useState(0.35)
   const [runs,setRuns] = useState(3)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [result,setResult] = useState<Benchmark|null>(null)
-  const universe = datasets.find(d=>d.id===datasetId)?.symbols ?? ['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']\n  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])\n  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null)}},[datasetId,datasets])
+  const universe = datasets.find(d=>d.id===datasetId)?.symbols ?? ['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
+  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
+  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null)}},[datasetId,datasets])
   async function execute() {
     setBusy(true); setError('')
     try {
