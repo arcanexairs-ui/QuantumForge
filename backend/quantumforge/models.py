@@ -98,6 +98,7 @@ class StressTestRequest(BaseModel):
 
 
 class QAOAResearchRequest(BaseModel):
+    dataset_id: str | None = None
     assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=8)
     cardinality: int = Field(default=2, ge=1, le=8)
     risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
@@ -111,6 +112,7 @@ class QAOAResearchRequest(BaseModel):
 
 
 class AlgorithmComparisonRequest(BaseModel):
+    dataset_id: str | None = None
     assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=10)
     cardinality: int = Field(default=2, ge=1, le=9)
     risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
