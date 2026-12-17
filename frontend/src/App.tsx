@@ -10,6 +10,7 @@ import ExperimentRegistry from './ExperimentRegistry'
 import AmbientResearchScene from './AmbientResearchScene'
 import ValidationLab from './ValidationLab'
 import QAOAResearchLab from './QAOAResearchLab'
+import AlgorithmComparisonLab from './AlgorithmComparisonLab'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
@@ -43,6 +44,7 @@ const nav = [
   { label: 'Portfolio Construction', icon: Layers3 },
   { label: 'Quantum Circuit Lab', icon: Atom },
   { label: 'QAOA Research Lab', icon: Waves },
+  { label: 'Algorithm Comparison Lab', icon: Network },
   { label: 'Optimizer Runs', icon: Cpu },
   { label: 'Classical vs Quantum', icon: Network },
   { label: 'Risk Analytics', icon: Gauge },
@@ -172,7 +174,7 @@ function App() {
         </header>
 
         <div className="page-content">
-          {active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : active === 'Data Foundry' ? <DataFoundry /> : active === 'Model Validation Lab' ? <ValidationLab /> : active === 'QAOA Research Lab' ? <QAOAResearchLab /> : active === 'Experiment Registry' ? <ExperimentRegistry /> : <>
+          {active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : active === 'Data Foundry' ? <DataFoundry /> : active === 'Model Validation Lab' ? <ValidationLab /> : active === 'QAOA Research Lab' ? <QAOAResearchLab /> : active === 'Algorithm Comparison Lab' ? <AlgorithmComparisonLab /> : active === 'Experiment Registry' ? <ExperimentRegistry /> : <>
           <AmbientResearchScene label={active.toUpperCase() + ' · LIVE INTERACTIVE MODEL SPACE'} />
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> QUANTUM COMPUTING × PORTFOLIO THEORY</div><h1>{active === 'Command Center' ? <>Command <em>Center</em></> : active}</h1><p className="subtitle">Explore the optimization frontier. Build, simulate, and benchmark constrained portfolios.</p></div>
