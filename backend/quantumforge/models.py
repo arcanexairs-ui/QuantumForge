@@ -8,6 +8,12 @@ class OptimizeRequest(BaseModel):
     penalty: float | None = Field(default=None, gt=0.0)
 
 
+class QAOARequest(OptimizeRequest):
+    shots: int = Field(default=2048, ge=128, le=20000)
+    grid_points: int = Field(default=18, ge=6, le=36)
+    seed: int = Field(default=2026, ge=0, le=2**32 - 1)
+
+
 class AssetStats(BaseModel):
     symbol: str
     expected_return: float
