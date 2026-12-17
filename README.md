@@ -101,3 +101,30 @@ GitHub Actions runs backend lint/tests and the strict TypeScript/Vite production
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Publish QuantumForge online (free-tier setup)
+
+### 1. Deploy the API on Render
+1. Sign in to Render using GitHub.
+2. Select **New** → **Blueprint**.
+3. Choose this repository: `arcanexairs-ui/QuantumForge`.
+4. Render reads the included `render.yaml`. Select **Apply**.
+5. Wait until the `quantumforge-api` service is Live.
+6. Copy its public URL, such as `https://quantumforge-api.onrender.com`.
+7. Open that URL with `/api/health) added. It should return JSON containing `"status":"ok"`.
+
+### 2. Deploy the website on Vercel
+1. Sign in to Vercel using GitHub.
+2. Select **Add New** → **Project**, then import `arcanexairs-ui/QuantumForge`.
+3. Set **Root Directory** to `frontend`.
+4. Keep the detected Vite build settings and select **Deploy**.
+5. After deployment, open **Settings** → **Environment Variables**.
+6. Add `VITE_API_URL` with the Render API URL from step 1 (no trailing slash).
+7. Save it, open **Deployments**, and redeploy the latest deployment.
+
+### 3. Open the website
+Open the Vercel deployment URL. The Command Center should show the API as online. Use the left sidebar to open the 14 workspaces. Generate a dataset in Data Foundry to explore the shared research workflow.
+
+### Free-hosting limitations
+Render's free service can sleep while idle, so its first request may take a little time to wake up. Its filesystem is temporary: generated datasets and experiment history can be lost when the service restarts or is redeployed. Use a persistent database/disk before relying on long-term records. The API is a public demo endpoint without user authentication; do not upload private data. The Render blueprint initially allows browser requests from any origin; set `CORS_ORIGINS` to your exact Vercel domain if you want to restrict it.
