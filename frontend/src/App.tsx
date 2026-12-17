@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import QuantumScene from './QuantumScene'
+import QuantumLab from './QuantumLab'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
@@ -128,6 +130,7 @@ function App() {
         </header>
 
         <div className="page-content">
+          {active === 'Quantum Circuit Lab' ? <QuantumLab /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> QUANTUM COMPUTING × PORTFOLIO THEORY</div><h1>{active === 'Command Center' ? <>Command <em>Center</em></> : active}</h1><p className="subtitle">Explore the optimization frontier. Build, simulate, and benchmark constrained portfolios.</p></div>
             <div className="run-meta"><span className="live-pulse" /> RESEARCH ENVIRONMENT <span className="meta-divider" /> BUILD 0.1.0</div>
@@ -135,7 +138,7 @@ function App() {
 
           <section className="hero-panel">
             <div className="hero-copy"><div className="hero-kicker"><Sparkles size={13} /> EXPERIMENT SERIES / 001</div><h2>Where classical<br />meets the <span>quantum.</span></h2><p>A controlled environment to investigate combinatorial portfolio optimization — from mathematical formulation to quantum circuit simulation.</p><div className="hero-actions"><button className="primary-button" onClick={() => { setActive('Portfolio Construction'); document.getElementById('optimizer')?.scrollIntoView({ behavior: 'smooth' }) }}><Play size={15} fill="currentColor" /> Configure experiment</button><button className="text-button" onClick={() => setActive('Quantum Circuit Lab')}>Explore the lab <ArrowUpRight size={15} /></button></div></div>
-            <div className="hero-visual" aria-label="Abstract orbital visualization of a quantum optimization system"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><Atom size={55} strokeWidth={1} /></div><div className="orbit-node node-a" /><div className="orbit-node node-b" /><div className="orbit-node node-c" /><div className="visual-label label-top">QUBO <b>01</b></div><div className="visual-label label-bottom">OPTIMIZATION FIELD <b>ACTIVE</b></div><div className="visual-grid" /></div>
+            <div className="hero-visual"><QuantumScene mode="hero" /></div>
             <div className="hero-index">QF<span> / </span>001</div>
           </section>
 
@@ -173,6 +176,7 @@ function App() {
             <div className="panel insight-panel"><div className="panel-header"><div><span className="panel-overline">RESEARCH NOTE</span><h3>What this experiment means</h3></div><Command size={17} className="insight-icon" /></div><div className="insight-content"><div className="insight-mark"><Atom size={19} /></div><p>Portfolio selection can be represented as a <b>binary quadratic optimization</b> problem. Quantum algorithms such as QAOA offer a way to explore approximate solutions — but a local simulator is not evidence of a practical quantum advantage.</p><button className="text-button" onClick={() => setActive('Classical vs Quantum')}>Read benchmark methodology <ArrowUpRight size={14} /></button></div></div>
           </section>
           <footer className="footer"><span>QUANTUMFORGE <i>·</i> OPEN RESEARCH WORKBENCH</span><span>LOCAL-FIRST <i>·</i> SYNTHETIC DATA <i>·</i> NO FINANCIAL ADVICE</span></footer>
+          </>}
         </div>
       </main>
     </div>
