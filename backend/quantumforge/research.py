@@ -98,7 +98,7 @@ def _coordinate_optimize(energies, n, depth, mixer, cardinality, iterations=28):
 
 def run_research(assets: list[str], cardinality: int, risk_aversion: float,
                  depth: int, mixer: str, optimizer: str, shots: int, seed: int,
-                 grid_points: int, readout_error: float) -> dict:
+                 grid_points: int, readout_error: float, dataset_id: str | None = None) -> dict:
     started = time.perf_counter()
     if not 2 <= len(assets) <= 8 or len(set(assets)) != len(assets):
         raise ValueError("Provide 2–8 unique assets for the local statevector research lab.")
@@ -117,7 +117,7 @@ def run_research(assets: list[str], cardinality: int, risk_aversion: float,
     if not 0 <= readout_error <= 0.25:
         raise ValueError("Readout error must be between 0 and 0.25.")
 
-    means, covariance = statistics(assets)
+    means, covariance = statistics(assets, dataset_id)
     qubo = build_qubo(assets, means, covariance, cardinality, risk_aversion)
     energies = _energies(assets, qubo)
     if optimizer == "grid":
@@ -151,7 +151,7 @@ def run_research(assets: list[str], cardinality: int, risk_aversion: float,
     feasible_states = [s for s in range(len(counts)) if counts[s] and s.bit_count() == cardinality]
     feasible_states.sort(key=lambda s: (energies[s], -counts[s], s))
     best_sample = feasible_states[0] if feasible_states else None
-    exact = exact_optimize(assets, cardinality, risk_aversion)
+    exact = exact_optimize(assets, cardinality, risk_aversion, dataset_id=dataset_id)
     exact_indices = tuple(i for i, name in enumerate(assets) if name in exact["selected_assets"])
     exact_state = sum(1 << i for i in exact_indices)
     exact_probability = float(probabilities[exact_state])
@@ -173,7 +173,7 @@ def run_research(assets: list[str], cardinality: int, risk_aversion: float,
                           "risk_aversion": risk_aversion, "depth": depth,
                           "mixer": mixer, "optimizer": optimizer, "shots": shots,
                           "seed": seed, "grid_points": grid_points,
-                          "readout_error": readout_error},
+                          "readout_error": readout_error, "dataset_id": dataset_id},
         "selected_assets": [assets[i] for i in selected_indices],
         "bitstring": format(sampled_state, f"0{len(assets)}b")[::-1] if sampled_state is not None else "",
         "sampled_objective": float(energies[best_sample]) if best_sample is not None else None,
