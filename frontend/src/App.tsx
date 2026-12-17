@@ -16,6 +16,7 @@ import MarketDataLab from './MarketDataLab'
 import OptimizerRuns from './OptimizerRuns'
 import CommandCenter from './CommandCenter'
 import SettingsDocumentation from './SettingsDocumentation'
+import WorkspaceErrorBoundary from './WorkspaceErrorBoundary'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
@@ -179,6 +180,7 @@ function App() {
         </header>
 
         <div className="page-content">
+          <WorkspaceErrorBoundary key={active} workspace={active} onReturn={() => setActive("Command Center")}>
           {active === 'Command Center' ? <CommandCenter onNavigate={setActive} /> : active === 'Optimizer Runs' ? <OptimizerRuns /> : active === 'Market & Data Lab' ? <MarketDataLab /> : active === 'Portfolio Construction' ? <PortfolioConstruction /> : active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : active === 'Data Foundry' ? <DataFoundry /> : active === 'Model Validation Lab' ? <ValidationLab /> : active === 'QAOA Research Lab' ? <QAOAResearchLab /> : active === 'Algorithm Comparison Lab' ? <AlgorithmComparisonLab /> : active === 'Experiment Registry' ? <ExperimentRegistry /> : active === 'Settings & Docs' ? <SettingsDocumentation /> : <>
           <AmbientResearchScene label={active.toUpperCase() + ' · LIVE INTERACTIVE MODEL SPACE'} />
           <section className="welcome-row">
@@ -242,6 +244,7 @@ function App() {
           </section>
           <footer className="footer"><span>QUANTUMFORGE <i>·</i> OPEN RESEARCH WORKBENCH</span><span>LOCAL-FIRST <i>·</i> SYNTHETIC DATA <i>·</i> NO FINANCIAL ADVICE</span></footer>
           </>}
+          </WorkspaceErrorBoundary>
         </div>
       </main>
     </div>
