@@ -127,7 +127,7 @@ def benchmark(request: BenchmarkRequest):
 @app.post("/api/risk")
 def risk(request: RiskRequest):
     try:
-        return risk_report(request.assets, request.cardinality, request.risk_aversion)
+        return risk_report(request.assets, request.cardinality, request.risk_aversion, request.dataset_id)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -141,7 +141,7 @@ def backtest(request: BacktestRequest):
     try:
         return run_backtest(
             request.assets, request.cardinality, request.risk_aversion,
-            request.periods, request.rebalance_every, request.initial_capital,
+            request.periods, request.rebalance_every, request.initial_capital, request.dataset_id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
