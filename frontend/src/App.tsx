@@ -5,6 +5,8 @@ import QuantumLab from './QuantumLab'
 import BenchmarkLab from './BenchmarkLab'
 import RiskAnalytics from './RiskAnalytics'
 import BacktestingLab from './BacktestingLab'
+import DataFoundry from './DataFoundry'
+import ExperimentRegistry from './ExperimentRegistry'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
@@ -41,6 +43,7 @@ const nav = [
   { label: 'Classical vs Quantum', icon: Network },
   { label: 'Risk Analytics', icon: Gauge },
   { label: 'Backtesting Lab', icon: LineChart },
+  { label: 'Data Foundry', icon: Database },
   { label: 'Experiment Registry', icon: FlaskConical },
   { label: 'Settings & Docs', icon: Settings2 },
 ]
@@ -164,7 +167,7 @@ function App() {
         </header>
 
         <div className="page-content">
-          {active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : <>
+          {active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : active === 'Data Foundry' ? <DataFoundry /> : active === 'Experiment Registry' ? <ExperimentRegistry /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> QUANTUM COMPUTING × PORTFOLIO THEORY</div><h1>{active === 'Command Center' ? <>Command <em>Center</em></> : active}</h1><p className="subtitle">Explore the optimization frontier. Build, simulate, and benchmark constrained portfolios.</p></div>
             <div className="run-meta"><span className="live-pulse" /> RESEARCH ENVIRONMENT <span className="meta-divider" /> BUILD 0.1.0</div>
