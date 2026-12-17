@@ -41,3 +41,38 @@ def test_exact_optimizer_checks_every_feasible_subset():
 def test_unknown_asset_is_rejected():
     with pytest.raises(ValueError, match="Unknown asset"):
         statistics(["NOT_A_REAL_ASSET", "AURORA"])
+
+
+
+def test_qaoa_statevector_is_normalized_and_deterministic():
+    from quantumforge.quantum import _energies, _qaoa_state, run_qaoa
+
+    assets = ["AURORA", "NOVA", "PULSE"]
+    means, covariance = statistics(assets)
+    qubo = build_qubo(assets, means, covariance, 2, 0.35)
+    energies = _energies(assets, qubo)
+    state = _qaoa_state(energies, len(assets), 0.7, 0.4)
+    assert np.linalg.norm(state) == pytest.approx(1.0)
+
+    first = run_qaoa(assets, 2, 0.35, shots=256, grid_points=6, seed=42)
+    second = run_qaoa(assets, 2, 0.35, shots=256, grid_points=6, seed=42)
+    assert first == second
+    assert first["method"] == "qaoa_numpy_statevector_p1"
+    assert first["parameter_evaluations"] == 36
+    assert first["shots"] == 256
+    assert first["exact_reference"]["bitstring"].count("1") == 2
+    assert first["histogram"]
+
+
+def test_qaoa_rejects_oversized_register():
+    from quantumforge.quantum import run_qaoa
+
+    with pytest.raises(ValueError, match="2 to 8 assets"):
+        run_qaoa(["AURORA"] * 9, 2, 0.35, shots=128, grid_points=6)
+
+
+def test_qaoa_rejects_invalid_shot_count():
+    from quantumforge.quantum import run_qaoa
+
+    with pytest.raises(ValueError, match="Shots must"):
+        run_qaoa(["AURORA", "NOVA"], 1, 0.35, shots=32, grid_points=6)
