@@ -107,3 +107,12 @@ class QAOAResearchRequest(BaseModel):
     seed: int = Field(default=20261217, ge=0, le=2**32 - 1)
     grid_points: int = Field(default=12, ge=6, le=20)
     readout_error: float = Field(default=0.0, ge=0.0, le=0.25)
+
+
+class AlgorithmComparisonRequest(BaseModel):
+    assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=10)
+    cardinality: int = Field(default=2, ge=1, le=9)
+    risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
+    trials: int = Field(default=8, ge=2, le=30)
+    steps: int = Field(default=700, ge=100, le=5000)
+    seed: int = Field(default=20261217, ge=0, le=2**32 - 1)
