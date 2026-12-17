@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from quantumforge.data import sample_returns
-from quantumforge.scenarios import load_dataset
+from quantumforge.scenarios import load_dataset, save_experiment
 
 
 def _performance_metrics(daily_returns: np.ndarray, values: np.ndarray) -> dict:
@@ -105,7 +105,7 @@ def run_backtest(
             "benchmark_daily_return": float(benchmark_daily[day - 1]) if day else 0.0,
         })
 
-    return {
+    result = {
         "configuration": {
             "assets": assets, "strategy_assets": strategy_assets,
             "benchmark_assets": assets, "cardinality": cardinality,
@@ -131,3 +131,6 @@ def run_backtest(
             "Sharpe and Sortino ratios are descriptive sample statistics and can be unstable.",
         ],
     }
+    save_experiment("Synthetic backtest", "backtest", dataset_id,
+                    result["configuration"], result)
+    return result
