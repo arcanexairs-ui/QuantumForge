@@ -36,3 +36,17 @@ def test_benchmark_rejects_too_many_repetitions():
             ["AURORA", "NOVA"], 1, 0.35,
             repetitions=9, shots=128, grid_points=6,
         )
+
+
+def test_benchmark_uses_saved_dataset_for_both_solvers():
+    from quantumforge.scenarios import generate_dataset
+
+    dataset = generate_dataset("benchmark integration", ["X", "Y", "Z"], 100, 71, "normal", .001, .02, .15, False)
+    result = run_benchmark(
+        ["X", "Y", "Z"], cardinality=2, risk_aversion=.35,
+        repetitions=2, shots=128, grid_points=6, seed=19,
+        dataset_id=dataset["id"],
+    )
+    assert result["configuration"]["dataset_id"] == dataset["id"]
+    assert result["classical"]["evaluated_candidates"] == 3
+    assert len(result["trials"]) == 2
