@@ -37,3 +37,9 @@ The current QAOA path prepares the uniform superposition, applies one diagonal Q
 ## Safety and scope
 
 QuantumForge is an educational research prototype. It does not provide investment advice, execute trades, connect to brokerage accounts, or promise returns.
+
+## Classical-vs-QAOA benchmark
+
+The `POST /api/benchmark` endpoint runs the exact feasible-subset enumerator once and repeats the depth-one NumPy QAOA experiment with distinct deterministic seeds. It reports the exact reference, candidate count, per-run elapsed time, selected sample, feasibility probability, exact-match indicator, and objective gap. Aggregates include mean/median QAOA runtime, mean feasible probability, exact-match rate, and mean/best objective gap.
+
+The benchmark is intentionally bounded to 2–8 assets and 2–8 repetitions. Runtime is a local software measurement affected by hardware, Python, and process load; the exact classical and QAOA paths do different amounts of work. The results are educational diagnostics, not a controlled quantum speedup comparison. A fairer future study should include optimized classical heuristics, equal resource budgets, multiple problem sizes, uncertainty intervals, and noise-aware circuit execution.
