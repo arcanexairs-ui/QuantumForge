@@ -1,7 +1,6 @@
 """Repeated, deterministic comparisons of small-universe optimization methods."""
 from __future__ import annotations
 
-from itertools import combinations
 from time import perf_counter
 import numpy as np
 
