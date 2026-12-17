@@ -31,19 +31,24 @@ def risk_report(assets: list[str], cardinality: int, risk_aversion: float = 0.35
 
     surface = []
     if len(assets) >= 2:
-        # Two-dimensional diagnostic slice: vary the first two asset weights,
-        # distribute any remainder equally over the remaining selected assets.
+        # Vary two allocation preferences while keeping every diagnostic
+        # portfolio fully invested and inside the selected cardinality basket.
         for x in np.linspace(0.0, 1.0, 17):
             row = []
             for y in np.linspace(0.0, 1.0, 17):
                 w = np.zeros(len(assets))
-                w[0] = x
-                w[1] = y
-                if len(assets) > 2:
-                    remainder = max(0.0, 1.0 - x - y)
-                    w[2:cardinality] = remainder / max(cardinality - 2, 1)
-                if x + y > 1.0:
-                    w[0:2] /= x + y
+                if cardinality == 1:
+                    w[0] = 1.0
+                else:
+                    total = x + y
+                    if total > 1.0:
+                        w[0], w[1] = x / total, y / total
+                    elif cardinality > 2:
+                        w[0], w[1] = x, y
+                        w[2:cardinality] = (1.0 - total) / (cardinality - 2)
+                    else:
+                        w[0] = x + (1.0 - total) / 2.0
+                        w[1] = y + (1.0 - total) / 2.0
                 variance = float(w @ covariance @ w)
                 row.append(float(np.sqrt(max(variance, 0.0))))
             surface.append(row)
