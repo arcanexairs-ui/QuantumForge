@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,19 +13,28 @@ import numpy as np
 DB_PATH = Path(__file__).resolve().parents[2] / "quantumforge.sqlite3"
 
 
+@contextmanager
 def _db():
+    """Yield a transaction-scoped SQLite connection and always close it."""
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
-    connection.execute("""CREATE TABLE IF NOT EXISTS datasets (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
-        config TEXT NOT NULL, symbols TEXT NOT NULL, returns TEXT NOT NULL
-    )""")
-    connection.execute("""CREATE TABLE IF NOT EXISTS experiments (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL,
-        created_at TEXT NOT NULL, dataset_id TEXT, config TEXT NOT NULL,
-        result TEXT NOT NULL
-    )""")
-    return connection
+    try:
+        connection.execute("""CREATE TABLE IF NOT EXISTS datasets (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
+            config TEXT NOT NULL, symbols TEXT NOT NULL, returns TEXT NOT NULL
+        )""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS experiments (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL,
+            created_at TEXT NOT NULL, dataset_id TEXT, config TEXT NOT NULL,
+            result TEXT NOT NULL
+        )""")
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 def generate_dataset(name: str, assets: list[str], periods: int, seed: int,
