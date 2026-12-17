@@ -27,7 +27,7 @@ export default function AlgorithmComparisonLab(){
  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setReport(null)}},[datasetId,datasets])
  const [cardinality,setCardinality]=useState(2),[trials,setTrials]=useState(8),[steps,setSteps]=useState(700),[seed,setSeed]=useState(20261217)
  const [report,setReport]=useState<Report|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[phase,setPhase]=useState(0)
- const universe=['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
+ const universe=datasets.find(x=>x.id===datasetId)?.symbols??['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
  async function run(){setBusy(true);setError('');try{const r=await fetch('/api/algorithms/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,trials,steps,seed,risk_aversion:.35,dataset_id:datasetId||null})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Comparison failed');setReport(data);setPhase(v=>v+1)}catch(e){setError(e instanceof Error?e.message:'Local API unavailable')}finally{setBusy(false)}}
  return <div className="qf-lab-page">
   <div className="qf-lab-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ALGORITHM INTELLIGENCE / 04</div><h1>Algorithm <em>Comparison Lab</em></h1><p>Run reproducible classical solver trials against an exact reference. Inspect solution quality, stability and local runtime separately.</p></div><div className="qf-lab-status"><span className="live-pulse"/> DETERMINISTIC EXPERIMENT</div></div>
