@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import uuid
 from contextlib import contextmanager
@@ -10,12 +11,13 @@ from pathlib import Path
 
 import numpy as np
 
-DB_PATH = Path(__file__).resolve().parents[2] / "quantumforge.sqlite3"
+DB_PATH = Path(os.getenv("QUANTUMFORGE_DB_PATH", str(Path(__file__).resolve().parents[2] / "quantumforge.sqlite3"))).expanduser()
 
 
 @contextmanager
 def _db():
     """Yield a transaction-scoped SQLite connection and always close it."""
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     try:
