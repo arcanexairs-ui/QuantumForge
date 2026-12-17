@@ -7,13 +7,12 @@ it is not a full gate-level or hardware noise simulator.
 from __future__ import annotations
 
 from itertools import combinations
-import math
 import time
 
 import numpy as np
 
 from quantumforge.portfolio import build_qubo, exact_optimize, portfolio_metrics, statistics
-from quantumforge.quantum import _energies, _qaoa_state
+from quantumforge.quantum import _energies
 from quantumforge.scenarios import save_experiment
 
 
