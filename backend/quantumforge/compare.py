@@ -5,6 +5,7 @@ from time import perf_counter
 import numpy as np
 
 from quantumforge.portfolio import build_qubo, statistics, exact_optimize
+from quantumforge.scenarios import save_experiment
 
 
 def _energy(bits: np.ndarray, linear: np.ndarray, quadratic: np.ndarray) -> float:
@@ -96,7 +97,7 @@ def run_comparison(assets: list[str], cardinality: int, risk_aversion: float,
             "runtime_std_ms": float(np.std(runtimes[name], ddof=1)),
             "trial_objectives": [float(v) for v in values],
         })
-    return {
+    result = {
         "assets": assets, "cardinality": cardinality, "seed": seed, "steps": steps, "dataset_id": dataset_id,
         "exact_reference": exact, "methods": rows,
         "candidate_count": int(__import__("math").comb(len(assets), cardinality)),
@@ -109,3 +110,7 @@ def run_comparison(assets: list[str], cardinality: int, risk_aversion: float,
             "No quantum advantage or real-world investment performance is established."
         ]
     }
+    save_experiment("Algorithm comparison", "algorithm_comparison", dataset_id,
+                    {"assets": assets, "cardinality": cardinality, "risk_aversion": risk_aversion,
+                     "trials": trials, "steps": steps, "seed": seed}, result)
+    return result
