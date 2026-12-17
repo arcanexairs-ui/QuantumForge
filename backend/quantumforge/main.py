@@ -60,7 +60,7 @@ def optimize(request: OptimizeRequest):
     if request.cardinality > len(request.assets):
         raise HTTPException(status_code=422, detail="Cardinality cannot exceed selected asset count.")
     try:
-        return exact_optimize(request.assets, request.cardinality, request.risk_aversion, request.penalty)
+        return exact_optimize(request.assets, request.cardinality, request.risk_aversion, request.penalty, request.dataset_id)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -95,6 +95,7 @@ def qaoa(request: QAOARequest):
             request.grid_points,
             request.seed,
             request.penalty,
+            request.dataset_id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
