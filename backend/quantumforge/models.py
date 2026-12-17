@@ -94,3 +94,16 @@ class StressTestRequest(BaseModel):
     risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
     shots: int = Field(default=512, ge=128, le=2048)
     grid_points: int = Field(default=8, ge=6, le=12)
+
+
+class QAOAResearchRequest(BaseModel):
+    assets: list[str] = Field(default_factory=lambda: ["AURORA", "NOVA", "PULSE", "ORBIT"], min_length=2, max_length=8)
+    cardinality: int = Field(default=2, ge=1, le=8)
+    risk_aversion: float = Field(default=0.35, ge=0.0, le=10.0)
+    depth: int = Field(default=1, ge=1, le=3)
+    mixer: str = Field(default="xy")
+    optimizer: str = Field(default="grid")
+    shots: int = Field(default=2048, ge=128, le=10000)
+    seed: int = Field(default=20261217, ge=0, le=2**32 - 1)
+    grid_points: int = Field(default=12, ge=6, le=20)
+    readout_error: float = Field(default=0.0, ge=0.0, le=0.25)
