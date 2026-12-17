@@ -162,7 +162,7 @@ function App() {
         <nav className="main-nav">
           {nav.map(item => {
             const Icon = item.icon
-            return <button key={item.label} className={active === item.label ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item.label)}>
+            return <button key={item.label} type="button" aria-label={item.label} title={item.label} aria-current={active === item.label ? 'page' : undefined} className={active === item.label ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item.label)}>
               <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>{item.label === 'Quantum Circuit Lab' && <i className="nav-tag">LAB</i>}
             </button>
           })}
