@@ -1,0 +1,43 @@
+import numpy as np
+import pytest
+
+from quantumforge.backtest import run_backtest
+
+
+def test_backtest_is_deterministic_and_has_complete_timeline():
+    first = run_backtest(["AURORA", "NOVA", "PULSE"], 2, periods=90, rebalance_every=21)
+    second = run_backtest(["AURORA", "NOVA", "PULSE"], 2, periods=90, rebalance_every=21)
+    assert first == second
+    assert len(first["timeline"]) == 91
+    assert first["timeline"][0]["strategy_value"] == 100_000.0
+    assert first["configuration"]["strategy_assets"] == ["AURORA", "NOVA"]
+    assert first["strategy"]["ending_value"] == pytest.approx(first["timeline"][-1]["strategy_value"])
+
+
+def test_backtest_metrics_are_finite_and_drawdown_nonpositive():
+    result = run_backtest(["AURORA", "NOVA", "PULSE"], 2, periods=120)
+    for portfolio in (result["strategy"], result["benchmark"]):
+        assert all(np.isfinite(value) for value in portfolio.values())
+        assert portfolio["maximum_drawdown"] <= 0
+        assert portfolio["annualized_volatility"] >= 0
+
+
+def test_backtest_rebalance_frequency_changes_path():
+    monthly = run_backtest(["AURORA", "NOVA", "PULSE"], 2, periods=90, rebalance_every=21)
+    daily = run_backtest(["AURORA", "NOVA", "PULSE"], 2, periods=90, rebalance_every=1)
+    assert monthly["timeline"] != daily["timeline"]
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"periods": 20}, {"periods": 600}, {"rebalance_every": 0}, {"initial_capital": 10},
+])
+def test_backtest_rejects_invalid_configuration(kwargs):
+    with pytest.raises(ValueError):
+        run_backtest(["AURORA", "NOVA", "PULSE"], 2, **kwargs)
+
+
+def test_backtest_rejects_duplicate_and_unknown_assets():
+    with pytest.raises(ValueError, match="unique"):
+        run_backtest(["AURORA", "AURORA"], 1)
+    with pytest.raises(ValueError, match="Unknown asset"):
+        run_backtest(["UNKNOWN", "NOVA"], 1)
