@@ -1,0 +1,6 @@
+import { Canvas } from '@react-three/fiber'
+import { Float, OrbitControls, Stars } from '@react-three/drei'
+export default function ValidationScene({count}:{count:number}){
+ const n=Math.max(2,Math.min(count,20))
+ return <div className="qf-validation-scene"><Canvas camera={{position:[0,0,6.8],fov:46}}><color attach="background" args={['#090e1c']}/><ambientLight intensity={.55}/><pointLight position={[2,3,4]} intensity={20} color="#9989ff"/><Stars radius={20} depth={10} count={500} factor={2}/><Float speed={.9} rotationIntensity={.24}><group>{Array.from({length:n},(_,i)=>{const a=i*2.399,r=1.35+(i%3)*.24;return <group key={i} position={[Math.cos(a)*r,Math.sin(a)*r,((i%5)-2)*.22]}><mesh><icosahedronGeometry args={[.13,1]}/><meshStandardMaterial color={i%3===0?'#5bd8c4':'#a99aff'} emissive={i%3===0?'#167b70':'#5344a5'} emissiveIntensity={.8}/></mesh><mesh scale={1.6}><sphereGeometry args={[.13,8,8]}/><meshBasicMaterial color="#9588ff" wireframe transparent opacity={.16}/></mesh></group>})}</group></Float><OrbitControls enablePan={false} autoRotate autoRotateSpeed={.35}/></Canvas><div className="qf-foundry-overlay"><b>SCENARIO CONSTELLATION</b><span>{n} GENERATED WORLDS · DRAG TO ORBIT</span></div></div>
+}
