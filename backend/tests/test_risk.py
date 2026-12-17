@@ -14,7 +14,7 @@ def test_risk_report_has_symmetric_correlation_and_consistent_risk_attribution()
     assert sum(node["risk_contribution"] for node in report["nodes"]) == pytest.approx(1.0)
     assert report["portfolio"]["volatility"] > 0
     assert len(report["volatility_surface"]) == 17
-    assert all(len(row) == 17 for row in report["volatility_surface"])
+    assert all(len(row) == 17 for row in report["volatility_surface"])\n    assert min(min(row) for row in report["volatility_surface"]) > 0.0
 
 
 def test_risk_report_marks_selected_equal_weight_assets():
