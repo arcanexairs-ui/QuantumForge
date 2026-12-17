@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AmbientResearchScene from './AmbientResearchScene'
 import { Activity, Atom, BarChart3, Clock3, Gauge, Play, RefreshCw, ShieldCheck, Target } from 'lucide-react'
 
-type Trial = {
+type Dataset={id:string;name:string;symbols:string[];observations:number}\ntype Trial = {
   run: number; seed: number; elapsed_seconds: number; selected_assets: string[]
   bitstring: string; sample_objective: number | null; absolute_objective_gap: number | null
   relative_objective_gap: number | null; feasible_probability: number; feasible_shots: number
@@ -18,18 +18,18 @@ const fmt = (v:number) => v.toFixed(4)
 const ms = (v:number) => v < 1 ? `${(v*1000).toFixed(1)} ms` : `${v.toFixed(3)} s`
 
 export default function BenchmarkLab() {
-  const [assets,setAssets] = useState(['AURORA','NOVA','PULSE'])
+  const [assets,setAssets] = useState(['AURORA','NOVA','PULSE'])\n  const [datasets,setDatasets] = useState<Dataset[]>([])\n  const [datasetId,setDatasetId] = useState(()=>localStorage.getItem('qf-active-dataset')??'')
   const [cardinality,setCardinality] = useState(2)
   const [risk,setRisk] = useState(0.35)
   const [runs,setRuns] = useState(3)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [result,setResult] = useState<Benchmark|null>(null)
-  const universe = ['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
+  const universe = datasets.find(d=>d.id===datasetId)?.symbols ?? ['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']\n  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])\n  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null)}},[datasetId,datasets])
   async function execute() {
     setBusy(true); setError('')
     try {
-      const response = await fetch('/api/benchmark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,risk_aversion:risk,repetitions:runs,shots:512,grid_points:10,seed:2026})})
+      const response = await fetch('/api/benchmark',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,risk_aversion:risk,repetitions:runs,shots:512,grid_points:10,seed:2026,dataset_id:datasetId||null})})
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.detail ?? 'Benchmark request failed')
       setResult(payload)
@@ -41,7 +41,7 @@ export default function BenchmarkLab() {
     <div className="qf-benchmark-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERFORMANCE RESEARCH / REPEATED EXPERIMENTS</div><h1>Classical <em>vs</em> quantum</h1><p>Measure solution quality, feasibility, repeatability and runtime against an exact small-instance reference. No assumed quantum advantage.</p></div><div className="qf-benchmark-badge"><Activity size={13}/> LOCAL BENCHMARK ENGINE</div></div>
     <div className="qf-benchmark-banner"><div className="qf-benchmark-orb"><BarChart3 size={21}/></div><div><b>Evidence before advantage.</b><span>Exact enumeration checks every feasible subset. QAOA runs a noiseless NumPy p=1 statevector with seeded measurement sampling.</span></div><i>EXPERIMENT 002</i></div>
     <section className="qf-benchmark-config panel">
-      <div className="panel-header"><div><span className="panel-overline">CONTROL DECK</span><h3>Benchmark configuration</h3></div><span className="control-badge"><ShieldCheck size={12}/> REPRODUCIBLE</span></div>
+      <div className="panel-header"><div><span className="panel-overline">CONTROL DECK</span><h3>Benchmark configuration</h3></div><span className="control-badge"><ShieldCheck size={12}/> REPRODUCIBLE</span></div><label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Repeated classical and QAOA trials use the selected saved return matrix.</small></label>
       <div className="qf-benchmark-controls"><div className="qf-benchmark-assets"><label>ASSET REGISTER <span>{assets.length} SELECTED</span></label><div>{universe.map(a=><button key={a} className={assets.includes(a)?'selected':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div></div>
         <div className="qf-benchmark-slider"><label>TARGET CARDINALITY <b>{cardinality}</b></label><input type="range" min="1" max={Math.max(1,assets.length)} value={Math.min(cardinality,Math.max(1,assets.length))} onChange={e=>setCardinality(Number(e.target.value))} disabled={!assets.length}/></div>
         <div className="qf-benchmark-slider"><label>RISK AVERSION <b>{risk.toFixed(2)}</b></label><input type="range" min="0" max="2" step=".05" value={risk} onChange={e=>setRisk(Number(e.target.value))}/></div>
