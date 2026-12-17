@@ -6,7 +6,6 @@ it is not a full gate-level or hardware noise simulator.
 """
 from __future__ import annotations
 
-from itertools import combinations
 import time
 
 import numpy as np
@@ -20,7 +19,7 @@ def _xy_mixer(state: np.ndarray, n: int, beta: float) -> np.ndarray:
     """Apply a ring of XY exchange rotations, preserving excitation number."""
     result = state.copy()
     cosine, sine = np.cos(beta), -1j * np.sin(beta)
-    edges = {(i, (i + 1) % n) for i in range(n)}
+    edges = {(min(i, (i + 1) % n), max(i, (i + 1) % n)) for i in range(n)}
     for i, j in sorted(edges):
         if i == j:
             continue
