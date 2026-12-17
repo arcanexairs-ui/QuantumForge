@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Atom, BarChart3, Bell, ChevronDown,
+  Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
   LineChart, Network, Play, RefreshCw, Settings2, ShieldCheck, SlidersHorizontal,
   Sparkles, Target, Zap,
@@ -93,7 +94,6 @@ function App() {
     }
   }
 
-  const chosen = result?.selected_assets ?? ['AURORA', 'NOVA']
   const bestReturn = result?.expected_return ?? 0.164
   const bestVol = result?.volatility ?? 0.121
   const chartSymbols = selected.length ? selected : ['AURORA']
@@ -179,7 +179,7 @@ function App() {
   )
 }
 
-function Metric({ icon, label, value, change, tone }: { icon: React.ReactNode; label: string; value: string; change: string; tone: string }) {
+function Metric({ icon, label, value, change, tone }: { icon: ReactNode; label: string; value: string; change: string; tone: string }) {
   return <div className="metric-card"><div className="metric-top"><span className="metric-icon">{icon}</span><span className={`metric-trend ${tone}`}>{tone === 'positive' ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{tone === 'positive' ? 'TRACKED' : 'ESTIMATE'}</span></div><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-change">{change}</div></div>
 }
 
