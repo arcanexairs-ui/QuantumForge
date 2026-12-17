@@ -76,3 +76,28 @@ def test_qaoa_rejects_invalid_shot_count():
 
     with pytest.raises(ValueError, match="Shots must"):
         run_qaoa(["AURORA", "NOVA"], 1, 0.35, shots=32, grid_points=6)
+
+
+def test_default_qubo_penalty_makes_every_global_minimum_feasible():
+    assets = ["AURORA", "NOVA", "PULSE"]
+    means, covariance = statistics(assets)
+    for cardinality in (1, 2, 3):
+        qubo = build_qubo(assets, means, covariance, cardinality, 0.35)
+        energies = []
+        for state in range(1 << len(assets)):
+            selected = [i for i in range(len(assets)) if (state >> i) & 1]
+            energy = sum(qubo["linear"][assets[i]] for i in selected)
+            energy += sum(
+                qubo["quadratic"][f"{assets[i]}|{assets[j]}"]
+                for i, j in combinations(selected, 2)
+            )
+            energies.append((float(energy), state.bit_count()))
+        minimum = min(value for value, _ in energies)
+        assert all(count == cardinality for value, count in energies if value == pytest.approx(minimum))
+
+
+def test_qubo_rejects_penalty_that_cannot_guarantee_cardinality():
+    assets = ["AURORA", "NOVA", "PULSE"]
+    means, covariance = statistics(assets)
+    with pytest.raises(ValueError, match="guarantee the cardinality constraint"):
+        build_qubo(assets, means, covariance, 2, 0.35, penalty=0.01)
