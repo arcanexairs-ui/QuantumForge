@@ -24,7 +24,7 @@ export default function AlgorithmComparisonLab(){
  const [datasets,setDatasets]=useState<Dataset[]>([])
  const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
- useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){const supported=d.symbols.slice(0,10);setAssets(supported);setCardinality(Math.min(2,supported.length));setReport(null)}},[datasetId,datasets])
+ useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){const supported=d.symbols.slice(0,10);setAssets(supported);setCardinality(Math.min(2,supported.length-1));setReport(null)}},[datasetId,datasets])
  const [cardinality,setCardinality]=useState(2),[trials,setTrials]=useState(8),[steps,setSteps]=useState(700),[seed,setSeed]=useState(20261217)
  const [report,setReport]=useState<Report|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[phase,setPhase]=useState(0)
  const selectedDataset=datasets.find(x=>x.id===datasetId)
