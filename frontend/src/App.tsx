@@ -14,7 +14,7 @@ import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
   LineChart, Network, Play, RefreshCw, Settings2, ShieldCheck, SlidersHorizontal,
-  Sparkles, Target, Zap,
+  Sparkles, Target, Waves, Zap,
 } from 'lucide-react'
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
