@@ -512,3 +512,13 @@ html[data-qf-motion="off"] *,html[data-qf-motion="off"] *::before,html[data-qf-m
 
 .qf-registry-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 @media(max-width:560px){.qf-registry-actions{width:100%}.qf-registry-actions button{flex:1;justify-content:center}}
+
+
+/* Workspace-level recovery keeps a failing WebGL scene from blanking the app */
+.qf-workspace-failure{min-height:360px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:clamp(22px,5vw,54px);border:1px solid #594d73;border-radius:12px;background:radial-gradient(ellipse at 85% 15%,rgba(126,104,208,.18),transparent 42%),linear-gradient(135deg,#141a2b,#0d1421);color:#dfe7f5}
+.qf-workspace-failure-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #a77b65;border-radius:50%;color:#efb18c;font:20px 'DM Mono'}
+.qf-workspace-failure h2{margin:0;font-size:clamp(20px,3vw,30px);letter-spacing:-.04em}
+.qf-workspace-failure p{max-width:560px;margin:0;color:#9ba9be;font-size:12px;line-height:1.8}
+.qf-workspace-failure p b{color:#d9d1ff}
+.qf-workspace-failure-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(max-width:520px){.qf-workspace-failure-actions{width:100%;flex-direction:column}.qf-workspace-failure-actions button{width:100%;justify-content:center}}
