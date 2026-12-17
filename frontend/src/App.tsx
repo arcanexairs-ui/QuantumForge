@@ -1,21 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import QuantumScene from './QuantumScene'
-import QuantumLab from './QuantumLab'
-import BenchmarkLab from './BenchmarkLab'
-import RiskAnalytics from './RiskAnalytics'
-import BacktestingLab from './BacktestingLab'
-import DataFoundry from './DataFoundry'
-import ExperimentRegistry from './ExperimentRegistry'
-import AmbientResearchScene from './AmbientResearchScene'
-import ValidationLab from './ValidationLab'
-import QAOAResearchLab from './QAOAResearchLab'
-import AlgorithmComparisonLab from './AlgorithmComparisonLab'
-import PortfolioConstruction from './PortfolioConstruction'
-import MarketDataLab from './MarketDataLab'
-import OptimizerRuns from './OptimizerRuns'
-import CommandCenter from './CommandCenter'
-import SettingsDocumentation from './SettingsDocumentation'
+const QuantumScene = lazy(() => import('./QuantumScene'))
+const QuantumLab = lazy(() => import('./QuantumLab'))
+const BenchmarkLab = lazy(() => import('./BenchmarkLab'))
+const RiskAnalytics = lazy(() => import('./RiskAnalytics'))
+const BacktestingLab = lazy(() => import('./BacktestingLab'))
+const DataFoundry = lazy(() => import('./DataFoundry'))
+const ExperimentRegistry = lazy(() => import('./ExperimentRegistry'))
+const AmbientResearchScene = lazy(() => import('./AmbientResearchScene'))
+const ValidationLab = lazy(() => import('./ValidationLab'))
+const QAOAResearchLab = lazy(() => import('./QAOAResearchLab'))
+const AlgorithmComparisonLab = lazy(() => import('./AlgorithmComparisonLab'))
+const PortfolioConstruction = lazy(() => import('./PortfolioConstruction'))
+const MarketDataLab = lazy(() => import('./MarketDataLab'))
+const OptimizerRuns = lazy(() => import('./OptimizerRuns'))
+const CommandCenter = lazy(() => import('./CommandCenter'))
+const SettingsDocumentation = lazy(() => import('./SettingsDocumentation'))
 import WorkspaceErrorBoundary from './WorkspaceErrorBoundary'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
@@ -181,6 +181,7 @@ function App() {
 
         <div className="page-content">
           <WorkspaceErrorBoundary key={active} workspace={active} onReturn={() => setActive("Command Center")}>
+          <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
           {active === 'Command Center' ? <CommandCenter onNavigate={setActive} /> : active === 'Optimizer Runs' ? <OptimizerRuns /> : active === 'Market & Data Lab' ? <MarketDataLab /> : active === 'Portfolio Construction' ? <PortfolioConstruction /> : active === 'Quantum Circuit Lab' ? <QuantumLab /> : active === 'Classical vs Quantum' ? <BenchmarkLab /> : active === 'Risk Analytics' ? <RiskAnalytics /> : active === 'Backtesting Lab' ? <BacktestingLab /> : active === 'Data Foundry' ? <DataFoundry /> : active === 'Model Validation Lab' ? <ValidationLab /> : active === 'QAOA Research Lab' ? <QAOAResearchLab /> : active === 'Algorithm Comparison Lab' ? <AlgorithmComparisonLab /> : active === 'Experiment Registry' ? <ExperimentRegistry /> : active === 'Settings & Docs' ? <SettingsDocumentation /> : <>
           <AmbientResearchScene label={active.toUpperCase() + ' · LIVE INTERACTIVE MODEL SPACE'} />
           <section className="welcome-row">
@@ -244,6 +245,7 @@ function App() {
           </section>
           <footer className="footer"><span>QUANTUMFORGE <i>·</i> OPEN RESEARCH WORKBENCH</span><span>LOCAL-FIRST <i>·</i> SYNTHETIC DATA <i>·</i> NO FINANCIAL ADVICE</span></footer>
           </>}
+          </Suspense>
           </WorkspaceErrorBoundary>
         </div>
       </main>
