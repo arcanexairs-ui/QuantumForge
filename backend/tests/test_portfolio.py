@@ -101,3 +101,18 @@ def test_qubo_rejects_penalty_that_cannot_guarantee_cardinality():
     means, covariance = statistics(assets)
     with pytest.raises(ValueError, match="guarantee the cardinality constraint"):
         build_qubo(assets, means, covariance, 2, 0.35, penalty=0.01)
+
+
+def test_qubo_feasible_energy_matches_equal_weight_portfolio_objective():
+    from quantumforge.portfolio import portfolio_metrics
+
+    assets = ["AURORA", "NOVA", "PULSE"]
+    cardinality = 2
+    risk_aversion = 0.35
+    means, covariance = statistics(assets)
+    qubo = build_qubo(assets, means, covariance, cardinality, risk_aversion)
+    selected = (0, 2)
+    expected_return, volatility = portfolio_metrics(selected, means, covariance)
+    energy = sum(qubo["linear"][assets[i]] for i in selected)
+    energy += qubo["quadratic"]["AURORA|PULSE"]
+    assert energy == pytest.approx(-expected_return + risk_aversion * volatility**2)
