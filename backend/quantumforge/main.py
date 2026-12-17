@@ -2,11 +2,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from quantumforge.data import ASSET_NAMES, price_history
-from quantumforge.models import BenchmarkRequest, OptimizeRequest, QAOARequest, RiskRequest
+from quantumforge.models import BacktestRequest, BenchmarkRequest, OptimizeRequest, QAOARequest, RiskRequest
 from quantumforge.portfolio import build_qubo, exact_optimize, statistics
 from quantumforge.quantum import run_qaoa
 from quantumforge.benchmark import run_benchmark
 from quantumforge.risk import risk_report
+from quantumforge.backtest import run_backtest
 
 app = FastAPI(
     title="QuantumForge API",
@@ -119,5 +120,20 @@ def benchmark(request: BenchmarkRequest):
 def risk(request: RiskRequest):
     try:
         return risk_report(request.assets, request.cardinality, request.risk_aversion)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/backtest")
+def backtest(request: BacktestRequest):
+    if len(set(request.assets)) != len(request.assets):
+        raise HTTPException(status_code=422, detail="Asset symbols must be unique.")
+    if request.cardinality > len(request.assets):
+        raise HTTPException(status_code=422, detail="Cardinality cannot exceed selected asset count.")
+    try:
+        return run_backtest(
+            request.assets, request.cardinality, request.risk_aversion,
+            request.periods, request.rebalance_every, request.initial_capital,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
