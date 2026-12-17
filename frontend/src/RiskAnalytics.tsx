@@ -15,6 +15,8 @@ export default function RiskAnalytics(){
  const [report,setReport]=useState<Report|null>(null)
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
+ const selectedDataset=datasets.find(x=>x.id===datasetId)
+ const universe=selectedDataset?selectedDataset.symbols.slice(0,8):['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
  async function load(){setBusy(true);setError('');try{const r=await fetch('/api/risk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,risk_aversion:.35,dataset_id:datasetId||null})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Risk analytics failed');setReport(data)}catch(e){setError(e instanceof Error?e.message:'Unable to reach local engine')}finally{setBusy(false)}}
  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){const supported=d.symbols.slice(0,8);setAssets(supported);setCardinality(Math.min(3,supported.length))}},[datasetId,datasets])
