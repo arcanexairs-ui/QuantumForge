@@ -18,6 +18,15 @@ type OptimizeResult = {
   expected_return: number; volatility: number; cardinality: number
   method: string; evaluated_candidates: number; weights: Record<string, number>; explanation: string
 }
+type QAOAResult = {
+  selected_assets: string[]; bitstring: string; expected_return: number; volatility: number
+  method: string; simulator: string; shots: number; parameter_evaluations: number
+  gamma: number; beta: number; expected_qubo_energy: number; feasible_shots: number
+  feasible_probability: number; matches_exact_sample: boolean
+  exact_reference: { selected_assets: string[]; bitstring: string; objective_value: number }
+  histogram: { bitstring: string; probability: number; count: number; energy: number; feasible: boolean }[]
+  explanation: string
+}
 type PricePoint = { day: string; price: number }
 
 const nav = [
@@ -51,7 +60,9 @@ function App() {
   const [cardinality, setCardinality] = useState(2)
   const [risk, setRisk] = useState(0.35)
   const [result, setResult] = useState<OptimizeResult | null>(null)
+  const [qaoaResult, setQaoaResult] = useState<QAOAResult | null>(null)
   const [loading, setLoading] = useState(false)
+  const [qaoaLoading, setQaoaLoading] = useState(false)
   const [apiOnline, setApiOnline] = useState(false)
   const [apiMessage, setApiMessage] = useState('Connecting to local engine')
 
@@ -93,6 +104,26 @@ function App() {
       setApiMessage(error instanceof Error ? error.message : 'Unable to reach local engine')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function runQAOA() {
+    setQaoaLoading(true)
+    try {
+      const response = await fetch('/api/qaoa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assets: selected, cardinality, risk_aversion: risk, shots: 2048, grid_points: 18, seed: 2026 }),
+      })
+      if (!response.ok) {
+        const payload = await response.json()
+        throw new Error(payload.detail ?? 'QAOA simulation failed')
+      }
+      setQaoaResult(await response.json())
+    } catch (error) {
+      setApiMessage(error instanceof Error ? error.message : 'Unable to run QAOA simulation')
+    } finally {
+      setQaoaLoading(false)
     }
   }
 
@@ -167,7 +198,22 @@ function App() {
               <div className="slider-control"><div><label>Risk aversion</label><b>{risk.toFixed(2)} <small>λ coefficient</small></b></div><input type="range" min="0" max="2" step="0.05" value={risk} onChange={event => setRisk(Number(event.target.value))} /></div>
               <button className="execute-button" onClick={runOptimizer} disabled={loading || selected.length < 2 || cardinality > selected.length}><span>{loading ? <RefreshCw size={16} className="spin" /> : <Play size={15} fill="currentColor" />}</span>{loading ? 'Running exact solver…' : 'Run optimization'}<ArrowUpRight size={15} /></button>
               {result && <div className="result-callout"><div className="result-top"><ShieldCheck size={15} /> EXACT CLASSICAL RESULT <span>{result.evaluated_candidates} candidates</span></div><b>{result.selected_assets.join('  /  ')}</b><p>{result.explanation}</p></div>}
-              {!result && <div className="control-foot"><ShieldCheck size={13} /> No trades. No brokerage. Research simulation only.</div>}
+              <button className="qaoa-execute-button" onClick={runQAOA} disabled={qaoaLoading || selected.length < 2 || cardinality > selected.length}>
+                <span>{qaoaLoading ? <RefreshCw size={15} className="spin" /> : <Atom size={15} />}</span>
+                {qaoaLoading ? 'Simulating QAOA statevector…' : 'Run QAOA simulation'}
+                <ArrowUpRight size={14} />
+              </button>
+              {qaoaResult && <div className="qaoa-result">
+                <div className="qaoa-result-head"><span><Atom size={14}/> DEPTH-1 QAOA · STATEVECTOR</span><i>{qaoaResult.feasible_probability.toFixed(1)}% FEASIBLE</i></div>
+                <div className="qaoa-result-main">
+                  <div><small>BEST FEASIBLE SAMPLE</small><b>{qaoaResult.selected_assets.length ? qaoaResult.selected_assets.join(' / ') : 'No feasible sample'}</b></div>
+                  <div><small>BITSTRING</small><b className="qaoa-bitstring">{qaoaResult.bitstring || '—'}</b></div>
+                </div>
+                <div className="qaoa-result-stats"><span>{qaoaResult.shots.toLocaleString()} shots</span><span>{qaoaResult.parameter_evaluations} parameter evaluations</span><span>{qaoaResult.matches_exact_sample ? 'Matched exact sample' : 'Different from exact optimum'}</span></div>
+                <div className="qaoa-histogram">{qaoaResult.histogram.slice(0, 6).map(item => <div className="qaoa-bar-row" key={item.bitstring}><b>{item.bitstring}</b><div><i style={{width: `${Math.max(2, item.probability * 100)}%`}} /></div><span>{(item.probability * 100).toFixed(1)}%</span><em className={item.feasible ? 'feasible' : ''}>{item.feasible ? 'FEASIBLE' : 'PENALTY'}</em></div>)}</div>
+                <p>{qaoaResult.explanation}</p>
+              </div>}
+              <div className="control-foot"><ShieldCheck size={13} /> No trades. No brokerage. Local research simulation only.</div>
             </section>
           </div>
 
