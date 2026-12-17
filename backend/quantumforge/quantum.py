@@ -51,6 +51,7 @@ def run_qaoa(
     grid_points: int = 18,
     seed: int = 2026,
     penalty: float | None = None,
+    dataset_id: str | None = None,
 ) -> dict:
     """Run a deterministic depth-one QAOA parameter grid and sample its state."""
     if not 2 <= len(assets) <= 8:
@@ -62,7 +63,7 @@ def run_qaoa(
     if not 6 <= grid_points <= 36:
         raise ValueError("Grid points must be between 6 and 36.")
 
-    means, covariance = statistics(assets)
+    means, covariance = statistics(assets, dataset_id)
     qubo = build_qubo(assets, means, covariance, cardinality, risk_aversion, penalty)
     energies = _energies(assets, qubo)
     gammas = np.linspace(0.0, 2.0 * np.pi, grid_points, endpoint=False)
@@ -91,7 +92,7 @@ def run_qaoa(
     ]
     feasible.sort(key=lambda state: (energies[state], -counts[state], state))
 
-    exact = exact_optimize(assets, cardinality, risk_aversion, penalty)
+    exact = exact_optimize(assets, cardinality, risk_aversion, penalty, dataset_id)
     histogram = sorted(
         (
             {
