@@ -118,6 +118,7 @@ def benchmark(request: BenchmarkRequest):
             request.grid_points,
             request.seed,
             request.penalty,
+            request.dataset_id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
