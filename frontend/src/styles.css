@@ -492,3 +492,9 @@
 
 /* Shared Data Foundry dataset selector */
 .qf-dataset-selector{display:grid;gap:6px;margin:12px 0;padding:11px;border:1px solid #3b385f;border-radius:7px;background:linear-gradient(120deg,#1b1a30,#121b2a);font:7px 'DM Mono';letter-spacing:.7px;color:#aaa2d9}.qf-dataset-selector select{width:100%;padding:9px;border:1px solid #3b4560;border-radius:5px;background:#0d1625;color:#dce5f5;font:9px 'DM Mono';letter-spacing:0}.qf-dataset-selector small{font:8px/1.6 inherit;letter-spacing:0;color:#8190a8}
+
+
+/* Persisted workspace presentation preferences */
+html[data-qf-density="compact"] .panel{padding:14px!important}
+html[data-qf-density="compact"] .page-content{gap:10px}
+html[data-qf-motion="off"] *,html[data-qf-motion="off"] *::before,html[data-qf-motion="off"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
