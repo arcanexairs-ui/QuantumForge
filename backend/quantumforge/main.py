@@ -8,6 +8,8 @@ from quantumforge.quantum import run_qaoa
 from quantumforge.benchmark import run_benchmark
 from quantumforge.risk import risk_report
 from quantumforge.backtest import run_backtest
+from quantumforge.scenarios import generate_dataset, list_datasets, load_dataset, save_experiment, list_experiments
+from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest
 
 app = FastAPI(
     title="QuantumForge API",
@@ -137,3 +139,60 @@ def backtest(request: BacktestRequest):
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/datasets/generate")
+def create_dataset(request: DatasetGenerateRequest):
+    try:
+        return generate_dataset(request.name, request.assets, request.periods, request.seed,
+                                request.distribution, request.mean_daily, request.volatility,
+                                request.correlation, request.regime_shift)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/datasets")
+def datasets():
+    return {"datasets": list_datasets(), "data_mode": "generated_synthetic"}
+
+
+@app.post("/api/datasets/evaluate")
+def evaluate_dataset(request: DatasetEvaluateRequest):
+    from quantumforge.portfolio import build_qubo, portfolio_metrics
+    from itertools import combinations
+    import numpy as np
+    try:
+        symbols, returns, config = load_dataset(request.dataset_id)
+        if not 1 <= request.cardinality <= len(symbols):
+            raise ValueError("Cardinality must be between 1 and the number of dataset assets.")
+        means = returns.mean(axis=0) * 252.0
+        covariance = np.atleast_2d(np.cov(returns, rowvar=False)) * 252.0
+        qubo = build_qubo(symbols, means, covariance, request.cardinality, request.risk_aversion)
+        best = None
+        for selected in combinations(range(len(symbols)), request.cardinality):
+            energy = sum(qubo["linear"][symbols[i]] for i in selected)
+            energy += sum(qubo["quadratic"][f"{symbols[i]}|{symbols[j]}"] for i, j in combinations(selected, 2))
+            candidate = (float(energy), selected)
+            if best is None or candidate < best:
+                best = candidate
+        energy, selected = best
+        expected, volatility = portfolio_metrics(selected, means, covariance)
+        names = [symbols[i] for i in selected]
+        return {"dataset_id": request.dataset_id, "dataset_config": config, "selected_assets": names,
+                "bitstring": "".join("1" if i in selected else "0" for i in range(len(symbols))),
+                "objective_value": energy, "expected_return": expected, "volatility": volatility,
+                "evaluated_candidates": int(__import__("math").comb(len(symbols), request.cardinality)),
+                "method": "exact_classical_enumeration_on_generated_dataset",
+                "explanation": "The exact classical baseline was evaluated directly on this saved generated dataset. It is a synthetic stress-test, not a forecast or investment recommendation."}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/experiments")
+def create_experiment(request: ExperimentSaveRequest):
+    return save_experiment(request.name, request.kind, request.dataset_id, request.config, request.result)
+
+
+@app.get("/api/experiments")
+def experiments():
+    return {"experiments": list_experiments()}
