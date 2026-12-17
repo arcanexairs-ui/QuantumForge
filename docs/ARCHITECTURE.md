@@ -11,7 +11,7 @@ FastAPI application
         |- annualized mean and covariance estimates
         |- cardinality-constrained QUBO builder
         |- exact feasible-subset enumeration
-        `- future optional Qiskit/Aer QAOA adapter
+        `- depth-one NumPy statevector QAOA simulator
 ```
 
 The Vite development server proxies API requests to the local FastAPI process. No remote market-data service, cloud database, brokerage, paid service, or API key is required for the initial experiment.
@@ -32,7 +32,7 @@ The initial dataset is generated from a fixed random seed and a simple correlate
 
 ## Quantum integration boundary
 
-The QUBO and exact classical reference are implemented first. A QAOA adapter is a subsequent milestone, not yet a working feature. When added, comparisons should report circuit depth, shots, optimizer settings, simulator/backend, feasibility rate, objective distribution, wall-clock time, and exact-baseline gap. Simulator measurements must not be described as quantum advantage.
+The current QAOA path prepares the uniform superposition, applies one diagonal QUBO cost unitary and one X-mixer unitary, and evaluates a finite grid of gamma/beta parameters. It samples the selected statevector probabilities with a reproducible seed. The API reports feasible probability, feasible shots, sampled bitstrings, parameter evaluations, and the exact classical reference. This is a noiseless NumPy simulation of the p=1 ansatz, not a Qiskit/Aer run or hardware execution. The register is capped at 8 assets to bound exponential statevector memory. Future benchmark work should add deeper ansätze, noise models, richer optimizers, wall-clock timing, and systematic gap analysis. Simulator measurements must not be described as quantum advantage.
 
 ## Safety and scope
 
