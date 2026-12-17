@@ -2,7 +2,7 @@ import { useEffect,useMemo,useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Float,OrbitControls,Stars,Html } from '@react-three/drei'
 import { Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis } from 'recharts'
-import { ArrowUpRight,Database,RefreshCw,RadioTower,ShieldCheck,TrendingUp } from 'lucide-react'
+import { Database,RefreshCw,RadioTower,ShieldCheck,TrendingUp } from 'lucide-react'
 
 type Asset={symbol:string;expected_return:number;volatility:number}
 type Point={day:string;price:number}
