@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Atom, CalendarClock, ChartNoAxesCombined, CircleAlert, Play, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Activity, Atom, CalendarClock, BarChart3, CircleAlert, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import BacktestScene from './BacktestScene'
 
@@ -46,7 +46,7 @@ export default function BacktestingLab(){
         <div className="qf-backtest-slider"><label>REBALANCE INTERVAL <b>{rebalance} DAYS</b></label><input type="range" min="1" max="63" value={rebalance} onChange={e=>setRebalance(Number(e.target.value))}/><small>Both portfolios reset to equal weights at this interval.</small></div>
         <div className="qf-backtest-slider"><label>STARTING SIMULATION CAPITAL <b>₹{cash(capital)}</b></label><input type="range" min="10000" max="1000000" step="10000" value={capital} onChange={e=>setCapital(Number(e.target.value))}/><small>Illustrative units only; no funds are used.</small></div>
       </div>
-      <button className="qf-backtest-run" onClick={execute} disabled={busy||assets.length<2||cardinality>assets.length}><span>{busy?<RefreshCw size={15} className="spin"/>:<Play size={15}/>}</span>{busy?'Running deterministic simulation…':'Run backtest simulation'}<ChartNoAxesCombined size={16}/></button>
+      <button className="qf-backtest-run" onClick={execute} disabled={busy||assets.length<2||cardinality>assets.length}><span>{busy?<RefreshCw size={15} className="spin"/>:<Play size={15}/>}</span>{busy?'Running deterministic simulation…':'Run backtest simulation'}<BarChart3 size={16}/></button>
       {error&&<div className="qf-backtest-error"><CircleAlert size={14}/>{error}. Check that the local API is running.</div>}
     </section>
     {result?<>
