@@ -5,7 +5,7 @@ import './styles.css'
 
 // In production, route every existing /api request to the separately hosted FastAPI service.
 // Locally, leave requests untouched so Vite's /api proxy continues to work.
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+const apiBaseUrl = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_URL?.replace(/\/+$/, '')
 if (apiBaseUrl) {
   const nativeFetch = window.fetch.bind(window)
   window.fetch = (input, init) => {
