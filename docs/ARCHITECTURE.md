@@ -68,3 +68,12 @@ The `POST /api/datasets/evaluate` endpoint loads a saved generated dataset and c
 The Experiment Registry persists named run configurations and JSON results in SQLite. Dataset evaluation results are automatically recorded by the Data Foundry UI. Additional optimizer, QAOA, benchmark, risk, and backtest workflows can be wired into the same registry in subsequent integration work. The database is local and should be backed up if experiment records need to be retained.
 
 Generated data remains synthetic. Heavy-tail distributions and regime shifts are stress-test assumptions, not realistic market forecasts. No real securities or investment recommendations are represented.
+
+
+## Model Validation Lab
+
+The `POST /api/stress-test` endpoint generates a batch of independently seeded synthetic datasets, cycling through selected normal, Student-t, and fat-tail return distributions. Every third scenario uses the generator's second-half volatility regime shift. Each dataset is persisted in the local dataset vault. For every scenario the service estimates annualized means/covariance, builds the cardinality-constrained QUBO, computes an exact classical reference by enumeration, and runs a depth-one noiseless NumPy statevector QAOA parameter grid followed by seeded finite-shot sampling.
+
+The scorecard reports exact sampled-solution match rate, feasible-sample rate, mean probability mass on feasible states, objective gaps, scenario diagnostics, candidate counts, and elapsed time. A batch experiment is saved to the Experiment Registry. Exact-match rate is sensitive to shots, angle-grid resolution, penalty scaling, and the sampled instance. It is a diagnostic of this particular simulator configuration, not a general optimizer guarantee. The experiment is limited to 2–8 assets and small local statevectors.
+
+The service intentionally does not claim quantum advantage or hardware execution. All inputs are synthetic and the output is educational model-validation research, not a forecast or investment guidance.
