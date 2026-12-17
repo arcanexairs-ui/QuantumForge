@@ -95,7 +95,7 @@ def run_qaoa(
     histogram = sorted(
         (
             {
-                "bitstring": format(state, f"0{len(assets)}b"),
+                "bitstring": "".join("1" if (state >> i) & 1 else "0" for i in range(len(assets))),
                 "probability": float(best_state[state]),
                 "count": int(counts[state]),
                 "energy": float(energies[state]),
