@@ -21,8 +21,8 @@ FastAPI service for local synthetic portfolio-optimization research.
 
 ## Analytics and scenario endpoints
 
-- `POST /api/risk` — covariance, correlation and risk contribution diagnostics.
-- `POST /api/backtest` — synthetic equal-weight portfolio simulation.
+- `POST /api/risk` — covariance, correlation and risk contribution diagnostics; accepts optional `dataset_id`.
+- `POST /api/backtest` — synthetic equal-weight portfolio simulation; accepts optional `dataset_id`.
 - `POST /api/datasets/generate` — create and persist a synthetic dataset.
 - `POST /api/datasets/evaluate` — exact optimization directly on a saved dataset.
 - `POST /api/stress-test` — repeated synthetic scenario validation.
