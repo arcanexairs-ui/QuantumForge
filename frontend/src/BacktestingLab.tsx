@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Activity, Atom, CalendarClock, BarChart3, CircleAlert, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import BacktestScene from './BacktestScene'
 
+type Dataset={id:string;name:string;symbols:string[];observations:number}
 type Metric = { total_return:number; cagr:number; annualized_volatility:number; sharpe_ratio:number; sortino_ratio:number; maximum_drawdown:number; ending_value:number }
 type Result = {
   configuration:{assets:string[];strategy_assets:string[];cardinality:number;periods:number;rebalance_every:number;initial_capital:number;data_mode:string}
@@ -16,6 +17,8 @@ const cash=(v:number)=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).
 export default function BacktestingLab(){
   const universe=['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
   const [assets,setAssets]=useState(['AURORA','NOVA','PULSE','ORBIT'])
+  const [datasets,setDatasets]=useState<Dataset[]>([])
+  const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
   const [cardinality,setCardinality]=useState(2)
   const [periods,setPeriods]=useState(252)
   const [rebalance,setRebalance]=useState(21)
@@ -23,10 +26,12 @@ export default function BacktestingLab(){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [result,setResult]=useState<Result|null>(null)
+  useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
+  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null)}},[datasetId,datasets])
   async function execute(){
     setBusy(true);setError('')
     try{
-      const response=await fetch('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,periods,rebalance_every:rebalance,initial_capital:capital})})
+      const response=await fetch('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,periods,rebalance_every:rebalance,initial_capital:capital,dataset_id:datasetId||null})})
       const payload=await response.json()
       if(!response.ok)throw new Error(payload.detail??'Backtest failed')
       setResult(payload)
@@ -40,7 +45,7 @@ export default function BacktestingLab(){
     <section className="panel qf-backtest-config">
       <div className="panel-header"><div><span className="panel-overline">EXPERIMENT DESIGN</span><h3>Backtest configuration</h3></div><span className="control-badge"><ShieldCheck size={12}/> LOCAL & REPRODUCIBLE</span></div>
       <div className="qf-backtest-controls">
-        <div className="qf-backtest-universe"><label>ASSET UNIVERSE <span>{assets.length} SELECTED</span></label><div>{universe.map(a=><button key={a} className={assets.includes(a)?'selected':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div></div>
+        <label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Backtest paths will be sampled from this saved synthetic dataset.</small></label><div className="qf-backtest-universe"><label>ASSET UNIVERSE <span>{assets.length} SELECTED</span></label><div>{universe.map(a=><button key={a} className={assets.includes(a)?'selected':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div></div>
         <div className="qf-backtest-slider"><label>STRATEGY CARDINALITY <b>{cardinality}</b></label><input type="range" min="1" max={Math.max(1,assets.length)} value={Math.min(cardinality,Math.max(1,assets.length))} disabled={!assets.length} onChange={e=>setCardinality(Number(e.target.value))}/><small>Uses the first {cardinality} selected assets as an equal-weight basket.</small></div>
         <div className="qf-backtest-slider"><label>SIMULATION WINDOW <b>{periods} DAYS</b></label><input type="range" min="60" max="504" step="21" value={periods} onChange={e=>setPeriods(Number(e.target.value))}/><small>Trading-day observations · annualization = 252 days.</small></div>
         <div className="qf-backtest-slider"><label>REBALANCE INTERVAL <b>{rebalance} DAYS</b></label><input type="range" min="1" max="63" value={rebalance} onChange={e=>setRebalance(Number(e.target.value))}/><small>Both portfolios reset to equal weights at this interval.</small></div>
