@@ -38,7 +38,10 @@ def test_benchmark_rejects_too_many_repetitions():
         )
 
 
-def test_benchmark_uses_saved_dataset_for_both_solvers():
+def test_benchmark_uses_saved_dataset_for_both_solvers(monkeypatch):
+    import quantumforge.benchmark as benchmark_module
+    captured = {}
+    monkeypatch.setattr(benchmark_module, "save_experiment", lambda name, kind, dataset_id, config, result: captured.update(dataset_id=dataset_id, kind=kind))
     from quantumforge.scenarios import generate_dataset
 
     dataset = generate_dataset("benchmark integration", ["X", "Y", "Z"], 100, 71, "normal", .001, .02, .15, False)
@@ -48,5 +51,6 @@ def test_benchmark_uses_saved_dataset_for_both_solvers():
         dataset_id=dataset["id"],
     )
     assert result["configuration"]["dataset_id"] == dataset["id"]
+    assert captured == {"dataset_id": dataset["id"], "kind": "benchmark"}
     assert result["classical"]["evaluated_candidates"] == 3
     assert len(result["trials"]) == 2
