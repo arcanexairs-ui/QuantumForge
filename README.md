@@ -2,7 +2,7 @@
 
 **A local-first research workbench for classical and quantum-inspired portfolio optimization.**
 
-QuantumForge is an educational research prototype for constructing small constrained portfolios, translating the objective into a QUBO, and comparing classical search with a local quantum simulation workflow.
+QuantumForge is an educational research prototype for constructing small constrained portfolios, translating the objective into a QUBO, and comparing an exact classical baseline with future quantum-simulation experiments.
 
 > **Research disclaimer:** QuantumForge is a simulator and educational research tool. It does not provide investment advice, execute trades, or establish quantum advantage. Results are sensitive to assumptions, data quality, solver settings, and simulation limits.
 
@@ -14,15 +14,16 @@ The first milestone focuses on a reproducible 3-asset experiment:
 2. Estimate simple daily returns, expected returns, and covariance.
 3. Formulate a long-only, cardinality-constrained binary portfolio objective.
 4. Solve it exactly by exhaustive enumeration for a small asset universe.
-5. Run a QAOA-style circuit simulation when the optional quantum dependencies are installed; otherwise report that the quantum runtime is unavailable without breaking the classical workflow.
-6. Compare objective values and show the experiment in the UI.
+5. Inspect the QUBO coefficients and exact classical solution in the dashboard.
+
+A QAOA circuit adapter is planned but is **not implemented yet**. The current application does not claim to run a quantum circuit.
 
 The exact classical solver is the ground-truth baseline for small instances. A simulator result is not evidence of a quantum speedup.
 
 ## Architecture
 
 - `frontend/`: React + TypeScript + Vite research dashboard.
-- `backend/`: FastAPI service, deterministic sample data, portfolio math, QUBO construction, exact solver, and optional quantum simulation.
+- `backend/`: FastAPI service, deterministic sample data, portfolio math, QUBO construction, and exact classical solver.
 - `docs/`: architecture and experiment methodology.
 
 ## Local development
@@ -44,11 +45,7 @@ uvicorn quantumforge.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
 
-Optional quantum dependencies:
-
-```bash
-pip install -e ".[quantum]"
-```
+Quantum dependencies are not needed for the current milestone. The optional dependency group is reserved for the planned QAOA integration.
 
 ### Frontend
 
@@ -77,10 +74,10 @@ npm run build
 ## Roadmap
 
 - [x] Repository and architecture baseline
-- [ ] Deterministic sample data and portfolio statistics
-- [ ] QUBO objective and exhaustive classical baseline
+- [x] Deterministic sample data and portfolio statistics
+- [x] QUBO objective and exhaustive classical baseline
 - [ ] Optional local QAOA simulation
-- [ ] Interactive dashboard and optimizer controls
+- [x] Interactive dashboard and optimizer controls
 - [ ] Classical-vs-quantum experiment report
 - [ ] Risk analytics and reproducibility improvements
 - [ ] Expanded 3D research visualizations
