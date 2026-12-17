@@ -1,0 +1,5 @@
+import { Canvas } from '@react-three/fiber'
+import { Float, OrbitControls, Stars } from '@react-three/drei'
+export default function RegistryScene({count}:{count:number}){
+ return <div className="qf-registry-scene"><Canvas camera={{position:[0,0,7],fov:48}}><color attach="background" args={['#090d1a']}/><ambientLight intensity={.5}/><pointLight position={[3,2,4]} intensity={22} color="#8e80ff"/><Stars radius={24} depth={12} count={650} factor={2}/><Float speed={1.1} rotationIntensity={.3}><group>{Array.from({length:Math.max(1,Math.min(count,18))},(_,i)=><mesh key={i} position={[Math.cos(i*2.4)*(1.4+(i%3)*.35),Math.sin(i*2.4)*(1.4+(i%3)*.35),((i%4)-2)*.22]}><boxGeometry args={[.24,.32,.08]}/><meshStandardMaterial color={i%3===0?'#55d8c4':'#a99aff'} emissive="#594bba" emissiveIntensity={.45} metalness={.5} roughness={.3}/></mesh>)}</group></Float><OrbitControls enablePan={false} autoRotate autoRotateSpeed={.35}/></Canvas><div className="qf-foundry-overlay"><b>EXPERIMENT MEMORY MATRIX</b><span>{count} PERSISTED RECORDS</span></div></div>
+}
