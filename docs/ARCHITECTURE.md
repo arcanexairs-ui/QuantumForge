@@ -77,3 +77,12 @@ The `POST /api/stress-test` endpoint generates a batch of independently seeded s
 The scorecard reports exact sampled-solution match rate, feasible-sample rate, mean probability mass on feasible states, objective gaps, scenario diagnostics, candidate counts, and elapsed time. A batch experiment is saved to the Experiment Registry. Exact-match rate is sensitive to shots, angle-grid resolution, penalty scaling, and the sampled instance. It is a diagnostic of this particular simulator configuration, not a general optimizer guarantee. The experiment is limited to 2–8 assets and small local statevectors.
 
 The service intentionally does not claim quantum advantage or hardware execution. All inputs are synthetic and the output is educational model-validation research, not a forecast or investment guidance.
+
+
+## QAOA Research Lab
+
+The `POST /api/qaoa/research` endpoint supports depth p=1–3 on 2–8 qubits. The standard transverse-field X mixer starts in the uniform superposition and uses the cardinality penalty encoded in the QUBO. The ring XY exchange mixer starts in the uniform superposition over exactly feasible Hamming-weight states and applies pairwise exchange rotations; it preserves cardinality during the variational evolution. The XY ring is a small-register algorithmic experiment, not a claim about a hardware-native topology.
+
+At p=1, a two-dimensional gamma/beta grid can be exhaustively scanned. For p=1–3, a deterministic bounded coordinate-search heuristic is also available; it is not guaranteed to find a global optimum. The optional noise control applies independent classical bit flips at readout only. It does not model gate depolarization, amplitude damping, decoherence, crosstalk, or hardware calibration.
+
+Each run records optimized angles, probability mass on feasible states, exact-solution probability, sampled feasibility, state histogram, objective gap, and the exact classical enumeration reference. Results are saved in the local Experiment Registry. The backend uses a NumPy statevector, small registers, and generated synthetic inputs; no hardware execution or quantum advantage is claimed.
