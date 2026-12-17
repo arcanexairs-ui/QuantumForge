@@ -26,3 +26,21 @@ def test_x_mixer_layered_state_is_normalized():
     energies = np.linspace(-1, 2, 8)
     state = _layered_state(energies, 3, [0.2], [0.3], "x", 1)
     assert np.isclose(np.linalg.norm(state), 1.0)
+
+
+
+def test_qaoa_research_route_passes_dataset_id(monkeypatch):
+    from quantumforge import main
+    from quantumforge.models import QAOAResearchRequest
+
+    captured = {}
+
+    def fake_run_research(*args):
+        captured["args"] = args
+        return {"ok": True}
+
+    monkeypatch.setattr(main, "run_research", fake_run_research)
+    request = QAOAResearchRequest(assets=["AURORA", "NOVA"], dataset_id="dataset-123")
+
+    assert main.qaoa_research(request) == {"ok": True}
+    assert captured["args"][-1] == "dataset-123"
