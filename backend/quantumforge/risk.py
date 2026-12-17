@@ -6,7 +6,7 @@ import numpy as np
 from quantumforge.portfolio import statistics
 
 
-def risk_report(assets: list[str], cardinality: int, risk_aversion: float = 0.35) -> dict:
+def risk_report(assets: list[str], cardinality: int, risk_aversion: float = 0.35, dataset_id: str | None = None) -> dict:
     """Return annualized covariance/correlation and equal-weight portfolio risk attribution."""
     if not 2 <= len(assets) <= 8:
         raise ValueError("Risk analytics supports 2 to 8 assets.")
@@ -14,7 +14,7 @@ def risk_report(assets: list[str], cardinality: int, risk_aversion: float = 0.35
         raise ValueError("Asset symbols must be unique.")
     if not 1 <= cardinality <= len(assets):
         raise ValueError("Cardinality must be between 1 and the number of assets.")
-    means, covariance = statistics(assets)
+    means, covariance = statistics(assets, dataset_id)
     diagonal = np.sqrt(np.maximum(np.diag(covariance), 0.0))
     denom = np.outer(diagonal, diagonal)
     correlation = np.divide(covariance, denom, out=np.zeros_like(covariance), where=denom > 1e-15)
@@ -68,7 +68,8 @@ def risk_report(assets: list[str], cardinality: int, risk_aversion: float = 0.35
                 "covariance": float(covariance[i, j]),
             })
     return {
-        "data_mode": "deterministic_synthetic",
+        "data_mode": "saved_synthetic_dataset" if dataset_id else "deterministic_synthetic",
+        "dataset_id": dataset_id,
         "annualization_days": 252,
         "assets": assets,
         "cardinality": cardinality,
