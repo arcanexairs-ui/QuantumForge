@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from quantumforge.data import ASSET_NAMES, sample_returns
+from quantumforge.scenarios import load_dataset
 
 
 def _performance_metrics(daily_returns: np.ndarray, values: np.ndarray) -> dict:
@@ -50,6 +51,7 @@ def run_backtest(
     assets: list[str], cardinality: int, risk_aversion: float = 0.35,
     periods: int = 252, rebalance_every: int = 21,
     initial_capital: float = 100_000.0,
+    dataset_id: str | None = None,
 ) -> dict:
     """Compare a selected equal-weight basket with an equal-weight universe benchmark."""
     del risk_aversion  # This transparent baseline is not an optimizer-generated allocation.
@@ -66,7 +68,13 @@ def run_backtest(
     if not np.isfinite(initial_capital) or not 100.0 <= initial_capital <= 10_000_000.0:
         raise ValueError("Initial capital must be between 100 and 10,000,000 simulation units.")
 
-    available, all_returns = sample_returns(periods)
+    if dataset_id:
+        available, all_returns, _ = load_dataset(dataset_id)
+        if periods > len(all_returns):
+            raise ValueError(f"Requested {periods} periods but selected dataset contains only {len(all_returns)} observations.")
+        all_returns = all_returns[:periods]
+    else:
+        available, all_returns = sample_returns(periods)
     try:
         indices = [available.index(symbol) for symbol in assets]
     except ValueError as exc:
@@ -103,7 +111,8 @@ def run_backtest(
             "benchmark_assets": assets, "cardinality": cardinality,
             "periods": periods, "rebalance_every": rebalance_every,
             "initial_capital": initial_capital, "risk_free_rate": 0.02,
-            "annualization_days": 252, "data_mode": "deterministic_synthetic",
+            "annualization_days": 252, "data_mode": "saved_synthetic_dataset" if dataset_id else "deterministic_synthetic",
+            "dataset_id": dataset_id,
         },
         "strategy": _performance_metrics(strategy_daily, strategy_values),
         "benchmark": _performance_metrics(benchmark_daily, benchmark_values),
