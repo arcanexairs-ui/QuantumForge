@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Float, OrbitControls, Stars, Line, Html } from '@react-three/drei'
-import { ArrowUpRight, Atom, Check, CircleHelp, Play, RefreshCw, Scale, ShieldCheck, SlidersHorizontal, Target } from 'lucide-react'
+import { ArrowUpRight, Check, CircleHelp, Play, RefreshCw, Scale, Target } from 'lucide-react'
 
 type Asset={symbol:string;expected_return:number;volatility:number}
 type Result={selected_assets:string[];bitstring:string;objective_value:number;expected_return:number;volatility:number;cardinality:number;evaluated_candidates:number;weights:Record<string,number>;explanation:string}
@@ -26,7 +26,6 @@ export default function PortfolioConstruction(){
  const [cardinality,setCardinality]=useState(2),[risk,setRisk]=useState(.35),[result,setResult]=useState<Result|null>(null),[qubo,setQubo]=useState<Qubo|null>(null)
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState<'equal'|'optimized'>('equal')
  useEffect(()=>{fetch('/api/assets').then(r=>{if(!r.ok)throw Error('Asset endpoint unavailable');return r.json()}).then(d=>setAssets(d.assets)).catch(e=>setError(e.message))},[])
- const selectedAssets=useMemo(()=>assets.filter(a=>selected.includes(a.symbol)),[assets,selected])
  const weights=useMemo(()=>{if(mode==='optimized'&&result?.weights)return result.weights;const w=selected.length?1/selected.length:0;return Object.fromEntries(selected.map(s=>[s,w]))},[mode,result,selected])
  async function execute(){
   setBusy(true);setError('')
