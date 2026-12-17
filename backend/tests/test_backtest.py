@@ -43,13 +43,17 @@ def test_backtest_rejects_duplicate_and_unknown_assets():
         run_backtest(["UNKNOWN", "NOVA"], 1)
 
 
-def test_backtest_uses_saved_dataset_and_rejects_longer_window():
+def test_backtest_uses_saved_dataset_and_rejects_longer_window(monkeypatch):
+    import quantumforge.backtest as backtest_module
+    captured = {}
+    monkeypatch.setattr(backtest_module, "save_experiment", lambda name, kind, dataset_id, config, result: captured.update(dataset_id=dataset_id, kind=kind))
     from quantumforge.scenarios import generate_dataset
 
     dataset = generate_dataset("backtest integration", ["X", "Y", "Z"], 100, 61, "normal", .001, .02, .15, False)
     result = run_backtest(["X", "Y", "Z"], 2, periods=90, dataset_id=dataset["id"])
     assert result["configuration"]["dataset_id"] == dataset["id"]
     assert result["configuration"]["data_mode"] == "saved_synthetic_dataset"
+    assert captured == {"dataset_id": dataset["id"], "kind": "backtest"}
     assert len(result["timeline"]) == 91
     with pytest.raises(ValueError, match="contains only"):
         run_backtest(["X", "Y", "Z"], 2, periods=120, dataset_id=dataset["id"])
