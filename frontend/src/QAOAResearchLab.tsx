@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Atom, CircleHelp, Cpu, Gauge, Play, RefreshCw, ShieldCheck, Waves } from 'lucide-react'
+import { Atom, CircleHelp, Cpu, Play, RefreshCw, ShieldCheck, Waves } from 'lucide-react'
 import QAOAResearchScene from './QAOAResearchScene'
 type Result={configuration:{assets:string[];cardinality:number;risk_aversion:number;depth:number;mixer:string;optimizer:string;shots:number;seed:number;grid_points:number;readout_error:number};selected_assets:string[];bitstring:string;sampled_objective:number|null;expected_return:number;volatility:number;exact_reference:{selected_assets:string[];bitstring:string;objective_value:number};exact_solution_probability:number;feasible_probability:number;sampled_feasible_rate:number;matches_exact_sample:boolean;objective_gap:number|null;parameter_evaluations:number;angles:{gamma:number[];beta:number[]};histogram:{bitstring:string;probability:number;count:number;feasible:boolean;energy:number}[];elapsed_seconds:number;noise_model:string;mixer_note:string;limitations:string}
 export default function QAOAResearchLab(){
