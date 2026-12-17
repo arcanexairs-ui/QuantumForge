@@ -4,6 +4,7 @@ import { Float, OrbitControls, Stars, Line, Html } from '@react-three/drei'
 import { ArrowUpRight, Check, CircleHelp, Play, RefreshCw, Scale, Target } from 'lucide-react'
 
 type Asset={symbol:string;expected_return:number;volatility:number}
+type Dataset={id:string;name:string;symbols:string[];observations:number}
 type Result={selected_assets:string[];bitstring:string;objective_value:number;expected_return:number;volatility:number;cardinality:number;evaluated_candidates:number;weights:Record<string,number>;explanation:string}
 type Qubo={variables:string[];linear:Record<string,number>;quadratic:Record<string,number>;penalty_strength:number;constraint:string;convention:string}
 
@@ -22,15 +23,18 @@ function PortfolioScene({assets,selected,weights}:{assets:Asset[];selected:strin
 
 export default function PortfolioConstruction(){
  const [assets,setAssets]=useState<Asset[]>([])
+ const [datasets,setDatasets]=useState<Dataset[]>([])
+ const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
  const [selected,setSelected]=useState<string[]>(['AURORA','NOVA','PULSE'])
  const [cardinality,setCardinality]=useState(2),[risk,setRisk]=useState(.35),[result,setResult]=useState<Result|null>(null),[qubo,setQubo]=useState<Qubo|null>(null)
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState<'equal'|'optimized'>('equal')
- useEffect(()=>{fetch('/api/assets').then(r=>{if(!r.ok)throw Error('Asset endpoint unavailable');return r.json()}).then(d=>setAssets(d.assets)).catch(e=>setError(e.message))},[])
+ useEffect(()=>{Promise.all([fetch('/api/assets').then(r=>r.json()),fetch('/api/datasets').then(r=>r.json())]).then(([a,d])=>{setAssets(a.assets??[]);setDatasets(d.datasets??[])}).catch(e=>setError(e.message))},[])
+ useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setSelected(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null);setQubo(null);setMode('equal')}},[datasetId,datasets])
  const weights=useMemo(()=>{if(mode==='optimized'&&result?.weights)return result.weights;const w=selected.length?1/selected.length:0;return Object.fromEntries(selected.map(s=>[s,w]))},[mode,result,selected])
  async function execute(){
   setBusy(true);setError('')
   try{
-   const payload={assets:selected,cardinality,risk_aversion:risk}
+   const payload={assets:selected,cardinality,risk_aversion:risk,dataset_id:datasetId||null}
    const [opt,q]=await Promise.all([
     fetch('/api/optimize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
     fetch('/api/qubo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -46,7 +50,7 @@ export default function PortfolioConstruction(){
   <div className="qf-lab-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PORTFOLIO ENGINEERING / 02</div><h1>Portfolio <em>Construction</em></h1><p>Define a constrained asset universe, inspect its risk-return profile, formulate the QUBO and solve the exact small-instance baseline.</p></div><div className="qf-lab-status"><span className="live-pulse"/> LOCAL OPTIMIZATION ENGINE</div></div>
   <div className="qf-portfolio-hero"><div className="qf-portfolio-copy"><span className="panel-overline">ALLOCATION TOPOLOGY / LIVE MODEL</span><h2>Shape the feasible<br/><em>portfolio space.</em></h2><p>Each selected asset becomes a node in the allocation field. The node scale represents its portfolio weight; the connected structure reflects the current selected universe.</p><div className="qf-portfolio-legend"><span><i/> SELECTED ASSET</span><span><i/> ALLOCATION WEIGHT</span><span><i/> CONSTRAINT FIELD</span></div></div><div className="qf-portfolio-canvas"><PortfolioScene assets={assets} selected={selected} weights={weights}/></div></div>
   <div className="qf-portfolio-layout">
-   <section className="panel"><div className="panel-header"><div><span className="panel-overline">01 / UNIVERSE DESIGN</span><h3>Choose assets</h3></div><span className="control-badge">{selected.length} ACTIVE</span></div><p className="panel-description">Choose at least two unique synthetic asset symbols. Returns and covariance are generated deterministically by the local model.</p>
+   <section className="panel"><div className="panel-header"><div><span className="panel-overline">01 / UNIVERSE DESIGN</span><h3>Choose assets</h3></div><span className="control-badge">{selected.length} ACTIVE</span></div><label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Solver statistics will be derived from the selected saved synthetic dataset.</small></label><p className="panel-description">Choose at least two unique synthetic asset symbols. Returns and covariance are generated deterministically by the local model.</p>
     <div className="qf-portfolio-assets">{assets.map((a,i)=><button key={a.symbol} className={selected.includes(a.symbol)?'qf-portfolio-asset active':'qf-portfolio-asset'} onClick={()=>{setSelected(v=>v.includes(a.symbol)?v.filter(x=>x!==a.symbol):[...v,a.symbol]);setResult(null);setQubo(null);setMode('equal')}}><span className="qf-asset-check">{selected.includes(a.symbol)?<Check size={12}/>:i+1}</span><b>{a.symbol}</b><small>μ {(a.expected_return*100).toFixed(1)}%</small><small>σ {(a.volatility*100).toFixed(1)}%</small></button>)}</div>
     <div className="qf-portfolio-controls"><div className="slider-control"><div><label>Target cardinality</label><b>{cardinality} assets</b></div><input type="range" min="1" max={Math.max(1,selected.length)} value={Math.min(cardinality,Math.max(1,selected.length))} onChange={e=>setCardinality(+e.target.value)}/></div><div className="slider-control"><div><label>Risk aversion coefficient</label><b>{risk.toFixed(2)} λ</b></div><input type="range" min="0" max="2" step=".05" value={risk} onChange={e=>setRisk(+e.target.value)}/></div></div>
     <button className="execute-button" disabled={busy||selected.length<2||cardinality>selected.length} onClick={execute}><span>{busy?<RefreshCw size={15} className="spin"/>:<Play size={15} fill="currentColor"/>}</span>{busy?'Formulating QUBO & solving…':'Construct optimal portfolio'}<ArrowUpRight size={14}/></button>{error&&<p className="qf-error">{error}</p>}
