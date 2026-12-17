@@ -10,9 +10,9 @@ export default function DataFoundry(){
  const [distribution,setDistribution]=useState('normal'),[mean,setMean]=useState(.0005),[vol,setVol]=useState(.012),[corr,setCorr]=useState(.3),[regime,setRegime]=useState(false)
  const [datasets,setDatasets]=useState<Dataset[]>([]),[selected,setSelected]=useState(''),[activeDataset,setActiveDataset]=useState(()=>localStorage.getItem('qf-active-dataset')??''),[cardinality,setCardinality]=useState(3)
  const [busy,setBusy]=useState(false),[evaluating,setEvaluating]=useState(false),[error,setError]=useState(''),[evaluation,setEvaluation]=useState<Eval|null>(null)
- async function refresh(){const r=await fetch('/api/datasets');const j=await r.json();setDatasets(j.datasets??[])}
+ async function refresh(){const r=await fetch('/api/datasets');const j=await r.json();if(!r.ok)throw Error(j.detail??'Unable to load saved datasets');setDatasets(j.datasets??[])}
  useEffect(()=>{refresh().catch(()=>setError('Local API unavailable'))},[])
- async function generate(){
+ function randomizeSeed(){const value=new Uint32Array(1);crypto.getRandomValues(value);setSeed(value[0])}\n async function generate(){
   setBusy(true);setError('');setEvaluation(null)
   try{const r=await fetch('/api/datasets/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,assets:symbols.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),periods,seed,distribution,mean_daily:mean,volatility:vol,correlation:corr,regime_shift:regime})});const j=await r.json();if(!r.ok)throw Error(j.detail??'Generation failed');setSelected(j.id);setCardinality(Math.min(3,j.symbols.length));await refresh()}catch(e){setError(e instanceof Error?e.message:'Generation failed')}finally{setBusy(false)}
  }
@@ -29,7 +29,7 @@ export default function DataFoundry(){
     <label className="qf-foundry-field wide">DATASET NAME<input value={name} onChange={e=>setName(e.target.value)}/></label>
     <label className="qf-foundry-field wide">ASSET SYMBOLS · COMMA SEPARATED<input value={symbols} onChange={e=>setSymbols(e.target.value)}/><small>2–12 unique synthetic assets. These symbols are scenario labels, not securities.</small></label>
     <label className="qf-foundry-field">RETURN DISTRIBUTION<select value={distribution} onChange={e=>setDistribution(e.target.value)}><option value="normal">Gaussian / Normal</option><option value="student_t">Student-t / Heavy tails</option><option value="fat_tail">Extreme fat-tail stress</option></select></label>
-    <label className="qf-foundry-field">RANDOM SEED<input type="number" min="0" max="4294967295" value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
+    <div className="qf-foundry-field"><span>RANDOM SEED</span><div className="qf-foundry-seed-row"><input type="number" min="0" max="4294967295" value={seed} onChange={e=>setSeed(Number(e.target.value))}/><button type="button" onClick={randomizeSeed} title="Generate a new random seed">Randomize</button></div><small>Same seed and settings reproduce the same scenario.</small></div>
     <label className="qf-foundry-field">OBSERVATIONS · {periods}<input type="range" min="60" max="2000" step="20" value={periods} onChange={e=>setPeriods(Number(e.target.value))}/></label>
     <label className="qf-foundry-field">DAILY MEAN · {(mean*100).toFixed(3)}%<input type="range" min="-0.005" max="0.005" step="0.0001" value={mean} onChange={e=>setMean(Number(e.target.value))}/></label>
     <label className="qf-foundry-field">DAILY VOLATILITY · {(vol*100).toFixed(2)}%<input type="range" min="0.001" max=".08" step=".001" value={vol} onChange={e=>setVol(Number(e.target.value))}/></label>
@@ -39,7 +39,7 @@ export default function DataFoundry(){
    <button className="qf-backtest-run" onClick={generate} disabled={busy}><span>{busy?<RefreshCw className="spin" size={15}/>:<Dices size={15}/>}</span>{busy?'Generating and persisting dataset…':'Generate fresh dataset'}<Database size={16}/></button>
   </section>
   <div className="qf-foundry-lower">
-   <section className="panel"><div className="panel-header"><div><span className="panel-overline">DATASET VAULT</span><h3>Generated universes</h3></div><button className="subtle-button" onClick={()=>refresh()}><RefreshCw size={13}/></button></div>
+   <section className="panel"><div className="panel-header"><div><span className="panel-overline">DATASET VAULT</span><h3>Generated universes</h3></div><button className="subtle-button" onClick={()=>refresh().catch(e=>setError(e instanceof Error?e.message:"Unable to refresh datasets"))}><RefreshCw size={13}/></button></div>
     <div className="qf-dataset-list">{datasets.map(d=><button key={d.id} className={selected===d.id?'active':''} onClick={()=>{setSelected(d.id);setCardinality(Math.min(3,d.symbols.length));setEvaluation(null)}}><span><b>{d.name}</b><small>{d.symbols.length} assets · {d.observations} observations · seed {d.config.seed}</small></span><i>{new Date(d.created_at).toLocaleDateString()}</i></button>)}{!datasets.length&&<p className="muted-label">No datasets generated yet.</p>}</div>
    </section>
    <section className="panel"><div className="panel-header"><div><span className="panel-overline">MODEL GENERALIZATION CHECK</span><h3>Test on selected dataset</h3></div><Atom size={17}/></div>
