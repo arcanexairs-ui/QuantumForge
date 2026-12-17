@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import QuantumScene from './QuantumScene'
 import QuantumLab from './QuantumLab'
 import BenchmarkLab from './BenchmarkLab'
+import RiskAnalytics from './RiskAnalytics'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Atom, Bell, ChevronDown,
   CircleHelp, Command, Cpu, Database, FlaskConical, Gauge, Layers3, LayoutDashboard,
