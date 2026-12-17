@@ -193,3 +193,72 @@
 .qf-benchmark-empty span{margin-top:7px;color:#8592a9;font-size:9px;line-height:1.7}
 @media(max-width:1100px){.qf-benchmark-controls{grid-template-columns:1fr 1fr}.qf-benchmark-metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.qf-benchmark-heading{display:block}.qf-benchmark-badge{margin-top:12px}.qf-benchmark-heading h1{font-size:25px}.qf-benchmark-banner>i{display:none}.qf-benchmark-controls,.qf-benchmark-comparison{grid-template-columns:1fr}.qf-benchmark-metrics{gap:7px}.qf-benchmark-metrics .metric-card{padding:10px}.qf-benchmark-results-head{display:block}.qf-benchmark-results-head>span{display:block;margin-top:8px}.qf-trial-table{overflow-x:auto}.qf-trial-head,.qf-trial-row{min-width:680px}.qf-benchmark-kv{grid-template-columns:1fr}}
+
+/* Risk topology and analytics workspace */
+.qf-risk-page{padding:2px 0 12px;animation:qf-page-in .45s ease both}
+.qf-risk-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:3px 0 19px}
+.qf-risk-heading h1{font-size:30px;letter-spacing:-1.4px;margin:9px 0 6px}
+.qf-risk-heading h1 em{font-style:normal;color:#a99aff}
+.qf-risk-heading p{max-width:660px;color:#8c99af;font-size:11px;line-height:1.7;margin:0}
+.qf-risk-status,.qf-risk-live{display:flex;align-items:center;gap:7px;color:#6bd8c2;font:8px 'DM Mono';letter-spacing:.7px;white-space:nowrap}
+.qf-risk-status i,.qf-risk-live i{width:6px;height:6px;border-radius:50%;background:#62d8c0;box-shadow:0 0 10px #62d8c0}
+.qf-risk-controls{display:grid;grid-template-columns:1fr auto;gap:13px 20px;align-items:center;margin-bottom:12px}
+.qf-risk-controls h3{font-size:13px;margin:4px 0 0}
+.qf-risk-asset-select{display:flex;flex-wrap:wrap;gap:5px;grid-column:1/-1}
+.qf-risk-asset-select button{padding:6px 8px;border:1px solid #303b50;border-radius:5px;background:#151e2e;color:#8d9ab0;font:7px 'DM Mono'}
+.qf-risk-asset-select button.active{border-color:#7468bf;background:#29244a;color:#d2caff}
+.qf-risk-cardinality{display:flex;align-items:center;gap:14px;grid-column:1/-1}
+.qf-risk-cardinality label{min-width:155px;color:#8c99af;font-size:9px}
+.qf-risk-cardinality label b{color:#d9d2ff;margin-left:5px}
+.qf-risk-cardinality input{flex:1;accent-color:#9888ff}
+.qf-risk-cardinality button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #8174d4;border-radius:6px;background:#2a2750;color:#e2dcff;font-size:8px}
+.qf-risk-cardinality button:disabled{opacity:.5}
+.qf-risk-error{display:flex;align-items:center;gap:7px;grid-column:1/-1;color:#f0a6b3;font-size:9px}
+.qf-risk-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.qf-risk-network-panel{padding:14px;margin-bottom:12px}
+.qf-risk-scene{height:390px;position:relative;overflow:hidden;border:1px solid #293750;border-radius:8px;background:#080e1c}
+.qf-risk-scene canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block}
+.qf-risk-scene-hud{position:absolute;top:12px;left:13px;display:grid;gap:5px;padding:8px 10px;border:1px solid #6578a32b;border-radius:5px;background:#0b1120b8;backdrop-filter:blur(9px);pointer-events:none}
+.qf-risk-scene-hud span{font:7px 'DM Mono';letter-spacing:.8px;color:#8a9ab6}
+.qf-risk-scene-hud b{font:8px 'DM Mono';color:#d0d8ed}
+.qf-risk-scene-legend{position:absolute;bottom:12px;left:13px;display:flex;gap:12px;padding:8px 10px;border:1px solid #6578a32b;border-radius:5px;background:#0b1120b8;pointer-events:none}
+.qf-risk-scene-legend span{display:flex;align-items:center;gap:6px;color:#94a2b9;font:7px 'DM Mono'}
+.qf-risk-scene-legend i{width:6px;height:6px;border-radius:50%;background:#8f80ff}
+.qf-risk-scene-legend span:nth-child(2) i{background:#5bd8c5}.qf-risk-scene-legend span:nth-child(3) i{background:#ed9aaf}
+.qf-risk-node-label{display:grid;justify-items:center;gap:3px;min-width:58px;padding:4px 6px;border:1px solid #42516e;border-radius:5px;background:#0b1324dc;color:#9eacc4;white-space:nowrap;pointer-events:none}
+.qf-risk-node-label.selected{border-color:#8576dc;color:#d2caff}
+.qf-risk-node-label b{font:8px 'DM Mono'}
+.qf-risk-node-label small{font:6px 'DM Mono';color:#79d8c7}
+.qf-risk-network-foot{padding-top:10px;color:#8391a9;font-size:8px;line-height:1.6}
+.qf-risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.qf-correlation-wrap{overflow-x:auto;margin-top:15px}
+.qf-correlation-grid{display:grid;gap:4px;min-width:360px;align-items:center}
+.qf-correlation-grid>b{color:#9aa8bf;font:7px 'DM Mono';text-align:center}
+.qf-correlation-grid>span{display:grid;place-items:center;min-height:34px;border:1px solid #253148;border-radius:4px;color:#e0e6f4;font:8px 'DM Mono'}
+.qf-correlation-row{display:contents}
+.qf-correlation-row>b{color:#9aa8bf;font:7px 'DM Mono';text-align:center}
+.qf-correlation-row>span{display:grid;place-items:center;min-height:34px;border:1px solid #253148;border-radius:4px;color:#e0e6f4;font:8px 'DM Mono'}
+.qf-correlation-scale{display:flex;align-items:center;gap:8px;margin-top:12px;color:#8794aa;font:7px 'DM Mono'}
+.qf-correlation-scale i{height:6px;flex:1;border-radius:8px;background:linear-gradient(90deg,#e284a4,#202a40,#52d3be)}
+.qf-risk-contributions{display:grid;gap:13px;margin-top:17px}
+.qf-risk-contribution>div{display:flex;justify-content:space-between;margin-bottom:6px}
+.qf-risk-contribution>div b{font:8px 'DM Mono';color:#d3dced}
+.qf-risk-contribution>div span{font:8px 'DM Mono';color:#b7aaff}
+.qf-risk-contribution>i{display:block;height:6px;border-radius:8px;background:#29344a;overflow:hidden}
+.qf-risk-contribution>i em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7869d5,#5bd8c5)}
+.qf-risk-contribution>small{display:block;margin-top:5px;color:#7d8ba3;font:6px 'DM Mono';letter-spacing:.4px}
+.qf-surface-panel{margin-bottom:12px}
+.qf-risk-surface-layout{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:20px;align-items:center;margin-top:14px}
+.qf-risk-surface{display:grid;gap:2px;aspect-ratio:1.8/1;max-height:230px;padding:5px;border:1px solid #29354c;border-radius:7px;background:#0b1321}
+.qf-risk-surface span{border-radius:2px;min-width:0;min-height:0}
+.qf-risk-surface-info{display:grid;gap:9px}
+.qf-risk-surface-info b{font-size:12px;color:#d8dff0}
+.qf-risk-surface-info span{font-size:8px;line-height:1.6;color:#8c99af}
+.qf-risk-surface-info small{font:7px 'DM Mono';color:#8f9db5}
+.qf-risk-method{display:flex;gap:10px;padding:12px 14px;border:1px solid #33405a;border-radius:7px;background:#121a2b;color:#a4b1c6}
+.qf-risk-method svg{flex-shrink:0;color:#a99aff}
+.qf-risk-method p{margin:0;font-size:8px;line-height:1.7}
+.qf-risk-method p b{color:#d6def0}
+.qf-risk-method p span{display:block;color:#8b99b1;margin-top:3px}
+@media(max-width:1000px){.qf-risk-metrics{grid-template-columns:repeat(2,1fr)}.qf-risk-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.qf-risk-heading{display:block}.qf-risk-status{margin-top:12px}.qf-risk-heading h1{font-size:25px}.qf-risk-cardinality{flex-wrap:wrap}.qf-risk-cardinality label{width:100%}.qf-risk-cardinality input{min-width:100px}.qf-risk-cardinality button{white-space:nowrap}.qf-risk-scene{height:340px}.qf-risk-scene-legend{gap:6px;flex-wrap:wrap;max-width:95%}.qf-risk-scene-legend span{font-size:6px}.qf-risk-surface-layout{grid-template-columns:1fr}.qf-risk-surface{aspect-ratio:1.5/1}.qf-risk-surface-info{grid-template-columns:1fr 1fr}.qf-risk-surface-info b,.qf-risk-surface-info span{grid-column:1/-1}}
