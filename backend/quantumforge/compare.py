@@ -55,21 +55,21 @@ def _local_search(linear: np.ndarray, quadratic: np.ndarray, k: int,
 
 
 def run_comparison(assets: list[str], cardinality: int, risk_aversion: float,
-                   trials: int, steps: int, seed: int) -> dict:
+                   trials: int, steps: int, seed: int, dataset_id: str | None = None) -> dict:
     if len(set(assets)) != len(assets):
         raise ValueError("Asset symbols must be unique.")
     if not 2 <= len(assets) <= 10 or not 1 <= cardinality < len(assets):
         raise ValueError("Choose 2–10 assets and a cardinality smaller than the universe.")
     if not 2 <= trials <= 30 or not 100 <= steps <= 5000:
         raise ValueError("Trials must be 2–30 and annealing steps 100–5000.")
-    means, covariance = statistics(assets)
+    means, covariance = statistics(assets, dataset_id)
     qubo = build_qubo(assets, means, covariance, cardinality, risk_aversion)
     linear = np.array([qubo["linear"][a] for a in assets], dtype=float)
     quadratic = np.zeros((len(assets), len(assets)), dtype=float)
     for i in range(len(assets)):
         for j in range(i + 1, len(assets)):
             quadratic[i, j] = qubo["quadratic"][f"{assets[i]}|{assets[j]}"]
-    exact = exact_optimize(assets, cardinality, risk_aversion)
+    exact = exact_optimize(assets, cardinality, risk_aversion, dataset_id=dataset_id)
     methods = {"simulated_annealing": [], "multi_start_local_search": []}
     runtimes = {key: [] for key in methods}
     for trial in range(trials):
@@ -97,7 +97,7 @@ def run_comparison(assets: list[str], cardinality: int, risk_aversion: float,
             "trial_objectives": [float(v) for v in values],
         })
     return {
-        "assets": assets, "cardinality": cardinality, "seed": seed, "steps": steps,
+        "assets": assets, "cardinality": cardinality, "seed": seed, "steps": steps, "dataset_id": dataset_id,
         "exact_reference": exact, "methods": rows,
         "candidate_count": int(__import__("math").comb(len(assets), cardinality)),
         "data_mode": "deterministic_synthetic",
