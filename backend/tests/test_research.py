@@ -44,3 +44,42 @@ def test_qaoa_research_route_passes_dataset_id(monkeypatch):
 
     assert main.qaoa_research(request) == {"ok": True}
     assert captured["args"][-1] == "dataset-123"
+
+
+def test_qaoa_research_persists_selected_dataset(monkeypatch):
+    import quantumforge.research as research
+
+    captured = {}
+    monkeypatch.setattr(
+        research,
+        "statistics",
+        lambda assets, dataset_id: (
+            np.array([0.10, 0.12]),
+            np.array([[0.04, 0.01], [0.01, 0.05]]),
+        ),
+    )
+    monkeypatch.setattr(
+        research,
+        "exact_optimize",
+        lambda *args, **kwargs: {
+            "selected_assets": ["AURORA"],
+            "bitstring": "10",
+            "objective_value": -0.1,
+        },
+    )
+    monkeypatch.setattr(
+        research,
+        "save_experiment",
+        lambda name, kind, dataset_id, config, result: captured.update(
+            dataset_id=dataset_id, config=config, result=result
+        ),
+    )
+
+    result = research.run_research(
+        ["AURORA", "NOVA"], 1, 0.35, 1, "xy", "grid", 128, 41, 6, 0.0,
+        "dataset-123",
+    )
+
+    assert captured["dataset_id"] == "dataset-123"
+    assert captured["config"]["dataset_id"] == "dataset-123"
+    assert result["data_mode"] == "saved_synthetic_dataset"
