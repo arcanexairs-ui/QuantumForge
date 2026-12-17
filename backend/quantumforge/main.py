@@ -9,7 +9,8 @@ from quantumforge.benchmark import run_benchmark
 from quantumforge.risk import risk_report
 from quantumforge.backtest import run_backtest
 from quantumforge.scenarios import generate_dataset, list_datasets, load_dataset, save_experiment, list_experiments
-from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest
+from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest, StressTestRequest
+from quantumforge.stress import run_stress_test
 
 app = FastAPI(
     title="QuantumForge API",
@@ -196,3 +197,15 @@ def create_experiment(request: ExperimentSaveRequest):
 @app.get("/api/experiments")
 def experiments():
     return {"experiments": list_experiments()}
+
+
+@app.post("/api/stress-test")
+def stress_test(request: StressTestRequest):
+    try:
+        return run_stress_test(
+            request.assets, request.cardinality, request.scenarios, request.periods,
+            request.seed, request.distributions, request.risk_aversion,
+            request.shots, request.grid_points,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
