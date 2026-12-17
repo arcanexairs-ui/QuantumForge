@@ -385,3 +385,8 @@
 .qf-registry-detail pre{max-height:420px;overflow:auto;padding:13px;border:1px solid #2a354c;border-radius:7px;background:#090f1b;color:#aebbd0;font:8px/1.7 'DM Mono';white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){.qf-foundry-hero,.qf-foundry-lower{grid-template-columns:1fr}.qf-foundry-hero-copy{min-height:210px}}
 @media(max-width:650px){.qf-foundry-grid{grid-template-columns:1fr}.qf-foundry-field.wide,.qf-foundry-toggle{grid-column:auto}.qf-foundry-toggle{align-items:flex-start;flex-wrap:wrap}.qf-foundry-toggle small{width:100%;margin-left:24px}.qf-registry-summary{flex-wrap:wrap}.qf-registry-summary>div{min-width:28%}.qf-registry-summary>.subtle-button{width:100%}.qf-registry-id{display:none}}
+
+.qf-ambient-scene{height:118px;position:relative;overflow:hidden;margin:0 0 18px;border:1px solid #293650;border-radius:8px;background:#090e1b}
+.qf-ambient-scene canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+.qf-ambient-scene>span{position:absolute;right:12px;bottom:9px;padding:6px 8px;border:1px solid #52608344;border-radius:4px;background:#0b1221c9;color:#99a7c0;font:7px 'DM Mono';letter-spacing:.6px;pointer-events:none}
+@media(max-width:650px){.qf-ambient-scene{height:92px}}
