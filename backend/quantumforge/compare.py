@@ -100,7 +100,7 @@ def run_comparison(assets: list[str], cardinality: int, risk_aversion: float,
         "assets": assets, "cardinality": cardinality, "seed": seed, "steps": steps, "dataset_id": dataset_id,
         "exact_reference": exact, "methods": rows,
         "candidate_count": int(__import__("math").comb(len(assets), cardinality)),
-        "data_mode": "deterministic_synthetic",
+        "data_mode": "saved_synthetic_dataset" if dataset_id else "deterministic_synthetic",
         "limitations": [
             "This comparison uses deterministic synthetic statistics, not live or historical market data.",
             "Exact enumeration is the reference optimum for this small instance.",
