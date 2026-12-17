@@ -204,7 +204,7 @@ function App() {
                 <ArrowUpRight size={14} />
               </button>
               {qaoaResult && <div className="qaoa-result">
-                <div className="qaoa-result-head"><span><Atom size={14}/> DEPTH-1 QAOA · STATEVECTOR</span><i>{qaoaResult.feasible_probability.toFixed(1)}% FEASIBLE</i></div>
+                <div className="qaoa-result-head"><span><Atom size={14}/> DEPTH-1 QAOA · STATEVECTOR</span><i>{(qaoaResult.feasible_probability * 100).toFixed(1)}% FEASIBLE</i></div>
                 <div className="qaoa-result-main">
                   <div><small>BEST FEASIBLE SAMPLE</small><b>{qaoaResult.selected_assets.length ? qaoaResult.selected_assets.join(' / ') : 'No feasible sample'}</b></div>
                   <div><small>BITSTRING</small><b className="qaoa-bitstring">{qaoaResult.bitstring || '—'}</b></div>
