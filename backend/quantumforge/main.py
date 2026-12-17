@@ -9,7 +9,8 @@ from quantumforge.benchmark import run_benchmark
 from quantumforge.risk import risk_report
 from quantumforge.backtest import run_backtest
 from quantumforge.scenarios import generate_dataset, list_datasets, load_dataset, save_experiment, list_experiments
-from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest, StressTestRequest
+from quantumforge.models import DatasetGenerateRequest, DatasetEvaluateRequest, ExperimentSaveRequest, StressTestRequest, QAOAResearchRequest
+from quantumforge.research import run_research
 from quantumforge.stress import run_stress_test
 
 app = FastAPI(
@@ -206,6 +207,18 @@ def stress_test(request: StressTestRequest):
             request.assets, request.cardinality, request.scenarios, request.periods,
             request.seed, request.distributions, request.risk_aversion,
             request.shots, request.grid_points,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/qaoa/research")
+def qaoa_research(request: QAOAResearchRequest):
+    try:
+        return run_research(
+            request.assets, request.cardinality, request.risk_aversion,
+            request.depth, request.mixer, request.optimizer, request.shots,
+            request.seed, request.grid_points, request.readout_error,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
