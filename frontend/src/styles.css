@@ -126,3 +126,70 @@
 .qaoa-bar-row>em.feasible{color:#69d7c1}
 .qaoa-result>p{margin:12px 0 0;color:#8391aa;font-size:8px;line-height:1.65}
 @media(max-width:650px){.qaoa-result-main{grid-template-columns:1fr}.qaoa-result-stats{display:grid;grid-template-columns:1fr 1fr}}
+
+/* Classical vs quantum benchmark lab */
+.qf-benchmark-page{padding:2px 0 12px;animation:qf-page-in .45s ease both}
+.qf-benchmark-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:3px 0 20px}
+.qf-benchmark-heading h1{font-size:30px;letter-spacing:-1.4px;margin:9px 0 6px}
+.qf-benchmark-heading h1 em{font-style:normal;color:#a99aff}
+.qf-benchmark-heading p{max-width:680px;color:#8c99af;font-size:11px;line-height:1.7;margin:0}
+.qf-benchmark-badge{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#69d7c1;font:8px 'DM Mono',monospace;letter-spacing:.8px}
+.qf-benchmark-banner{display:flex;align-items:center;gap:13px;padding:15px 17px;border:1px solid #3a345e;border-radius:9px;background:radial-gradient(ellipse at 8% 50%,#51438b44,transparent 48%),linear-gradient(100deg,#171a30,#111a29);margin-bottom:13px}
+.qf-benchmark-orb{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border:1px solid #8e80ff70;border-radius:12px;color:#b6aaff;background:#342b5c66;box-shadow:0 0 22px #8b7cff24}
+.qf-benchmark-banner>div:nth-child(2){display:grid;gap:4px}
+.qf-benchmark-banner b{font-size:11px;color:#e1e5f4}
+.qf-benchmark-banner span{font-size:9px;color:#929eb4;line-height:1.5}
+.qf-benchmark-banner>i{margin-left:auto;color:#8d83c8;font:8px 'DM Mono';font-style:normal;white-space:nowrap}
+.qf-benchmark-config{margin-bottom:15px}
+.qf-benchmark-controls{display:grid;grid-template-columns:1.6fr repeat(3,minmax(100px,.7fr));gap:17px;align-items:end;margin-top:17px}
+.qf-benchmark-assets>label,.qf-benchmark-slider>label{display:flex;justify-content:space-between;gap:8px;color:#8b98ae;font:8px 'DM Mono';letter-spacing:.7px}
+.qf-benchmark-assets>label span{color:#a99aff}
+.qf-benchmark-assets>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.qf-benchmark-assets button{padding:6px 7px;border:1px solid #303b50;border-radius:5px;background:#151e2e;color:#8d9ab0;font:7px 'DM Mono'}
+.qf-benchmark-assets button.selected{border-color:#7468bf;background:#29244a;color:#d2caff}
+.qf-benchmark-slider>label b{color:#d8def0}
+.qf-benchmark-slider input{display:block;width:100%;margin-top:13px;accent-color:#9888ff}
+.qf-benchmark-run{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;padding:11px;border:1px solid #8174d4;border-radius:7px;background:linear-gradient(100deg,#5b4cae,#2a3a61);color:#f0edff;font-size:10px;font-weight:700}
+.qf-benchmark-run>svg:last-child{margin-left:3px}
+.qf-benchmark-run:disabled{opacity:.5;cursor:not-allowed}
+.qf-benchmark-error{margin-top:10px;padding:9px 11px;border:1px solid #734c58;border-radius:6px;background:#2b1a25;color:#f1a8b2;font-size:9px}
+.qf-benchmark-results-head{display:flex;align-items:flex-end;justify-content:space-between;margin:24px 0 11px}
+.qf-benchmark-results-head h2{font-size:16px;margin:3px 0 0}
+.qf-benchmark-results-head>span{color:#8794ab;font:8px 'DM Mono'}
+.qf-benchmark-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qf-benchmark-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.qf-benchmark-method{padding:5px 7px;border:1px solid #3b5d58;border-radius:4px;color:#6dd8c1;font:7px 'DM Mono';letter-spacing:.6px}
+.qf-benchmark-method.qaoa{border-color:#554a83;color:#b7aaff}
+.qf-benchmark-winner{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0 14px}
+.qf-benchmark-winner b{padding:8px 10px;border:1px solid #3d5f59;border-radius:6px;background:#17312d;color:#8be2cd;font:9px 'DM Mono'}
+.qf-benchmark-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qf-benchmark-kv span{display:flex;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid #273249;color:#8290a8;font-size:8px}
+.qf-benchmark-kv b{color:#d3dced;font:8px 'DM Mono';text-align:right}
+.qf-benchmark-qaoa-readout{display:flex;align-items:baseline;gap:9px;margin:10px 0 14px}
+.qf-benchmark-qaoa-readout>b{font-size:32px;letter-spacing:-1px;color:#b8aaff}
+.qf-benchmark-qaoa-readout small{font-size:15px}
+.qf-benchmark-qaoa-readout>span{font:7px 'DM Mono';letter-spacing:.8px;color:#8793ab}
+.qf-trial-panel{margin-top:12px}
+.qf-trial-table{margin-top:15px}
+.qf-trial-head,.qf-trial-row{display:grid;grid-template-columns:.8fr 1.3fr .9fr 1.2fr .8fr .55fr;align-items:center;gap:10px}
+.qf-trial-head{padding:0 0 9px;border-bottom:1px solid #2a3549;color:#7e8ba3;font:7px 'DM Mono';letter-spacing:.5px}
+.qf-trial-row{min-height:42px;border-bottom:1px solid #202b3e;color:#aeb9cb;font-size:8px}
+.qf-trial-row:last-child{border:0}
+.qf-trial-row>b{font:8px 'DM Mono';color:#d4dced}
+.qf-trial-row>b small{display:block;color:#72819b;font-size:7px;margin-top:3px}
+.qf-trial-row>span:nth-child(2){color:#c7c0f7}
+.qf-trial-row>span:nth-child(4){display:flex;align-items:center;gap:6px}
+.qf-trial-row>span:nth-child(4)>i{width:45px;height:5px;border-radius:5px;background:#2b354b;overflow:hidden}
+.qf-trial-row>span:nth-child(4)>i>em{display:block;height:100%;background:linear-gradient(90deg,#7667d2,#64d8c2)}
+.qf-trial-row strong{font:7px 'DM Mono';text-align:center}
+.qf-trial-row strong.yes{color:#69d7c1}.qf-trial-row strong.no{color:#d9aa70}
+.qf-benchmark-caveat{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid #34405b;border-radius:7px;background:#121a2b;color:#a6b2c7}
+.qf-benchmark-caveat svg{flex-shrink:0;color:#a99aff}
+.qf-benchmark-caveat p{font-size:8px;line-height:1.7;margin:0}
+.qf-benchmark-empty{min-height:260px;display:grid;place-items:center;margin-top:13px;border:1px dashed #35405a;border-radius:10px;background:radial-gradient(ellipse at center,#29244a35,transparent 65%)}
+.qf-benchmark-empty>div{display:grid;justify-items:center;max-width:360px;text-align:center;padding:25px}
+.qf-benchmark-empty-orb{width:54px;height:54px;display:grid;place-items:center;border:1px solid #7568bf;border-radius:16px;color:#b5a9ff;background:#29244a;margin-bottom:13px;box-shadow:0 0 30px #8b7cff22}
+.qf-benchmark-empty b{font-size:12px;color:#e0e5f4}
+.qf-benchmark-empty span{margin-top:7px;color:#8592a9;font-size:9px;line-height:1.7}
+@media(max-width:1100px){.qf-benchmark-controls{grid-template-columns:1fr 1fr}.qf-benchmark-metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.qf-benchmark-heading{display:block}.qf-benchmark-badge{margin-top:12px}.qf-benchmark-heading h1{font-size:25px}.qf-benchmark-banner>i{display:none}.qf-benchmark-controls,.qf-benchmark-comparison{grid-template-columns:1fr}.qf-benchmark-metrics{gap:7px}.qf-benchmark-metrics .metric-card{padding:10px}.qf-benchmark-results-head{display:block}.qf-benchmark-results-head>span{display:block;margin-top:8px}.qf-trial-table{overflow-x:auto}.qf-trial-head,.qf-trial-row{min-width:680px}.qf-benchmark-kv{grid-template-columns:1fr}}
