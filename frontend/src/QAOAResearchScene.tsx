@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Float, Line, OrbitControls, Stars } from '@react-three/drei'
-type Props={angles:number[];depth:number;mixer:string;feasible:number}
 function OrbitLayer({index,angle,beta}:{index:number;angle:number;beta:number}){
  const radius=1.15+index*.38
  const points=useMemo(()=>Array.from({length:65},(_,i)=>{const t=i/64*Math.PI*2;return [Math.cos(t)*radius,Math.sin(t)*radius,Math.sin(t*2+angle)*.12] as [number,number,number]}),[radius,angle])
