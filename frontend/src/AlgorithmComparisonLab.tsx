@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Float, OrbitControls, Stars, Line, Html } from '@react-three/drei'
 import { Activity, ArrowRightLeft, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 
+type Dataset={id:string;name:string;symbols:string[];observations:number}
 type Method = { method:string; mean_objective:number; std_objective:number; best_objective:number; mean_gap:number; mean_gap_percent:number; exact_match_rate:number; mean_runtime_ms:number; runtime_std_ms:number; trial_objectives:number[] }
 type Report = { exact_reference:{selected_assets:string[]; objective_value:number}; methods:Method[]; candidate_count:number; trials?:number; limitations:string[] }
 
@@ -20,16 +21,20 @@ function ComparisonScene({phase}:{phase:number}) {
 
 export default function AlgorithmComparisonLab(){
  const [assets,setAssets]=useState(['AURORA','NOVA','PULSE','ORBIT'])
+ const [datasets,setDatasets]=useState<Dataset[]>([])
+ const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
+ useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
+ useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setReport(null)}},[datasetId,datasets])
  const [cardinality,setCardinality]=useState(2),[trials,setTrials]=useState(8),[steps,setSteps]=useState(700),[seed,setSeed]=useState(20261217)
  const [report,setReport]=useState<Report|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[phase,setPhase]=useState(0)
  const universe=['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
- async function run(){setBusy(true);setError('');try{const r=await fetch('/api/algorithms/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,trials,steps,seed,risk_aversion:.35})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Comparison failed');setReport(data);setPhase(v=>v+1)}catch(e){setError(e instanceof Error?e.message:'Local API unavailable')}finally{setBusy(false)}}
+ async function run(){setBusy(true);setError('');try{const r=await fetch('/api/algorithms/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,trials,steps,seed,risk_aversion:.35,dataset_id:datasetId||null})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Comparison failed');setReport(data);setPhase(v=>v+1)}catch(e){setError(e instanceof Error?e.message:'Local API unavailable')}finally{setBusy(false)}}
  return <div className="qf-lab-page">
   <div className="qf-lab-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> ALGORITHM INTELLIGENCE / 04</div><h1>Algorithm <em>Comparison Lab</em></h1><p>Run reproducible classical solver trials against an exact reference. Inspect solution quality, stability and local runtime separately.</p></div><div className="qf-lab-status"><span className="live-pulse"/> DETERMINISTIC EXPERIMENT</div></div>
   <div className="qf-compare-hero"><div className="qf-compare-copy"><span className="panel-overline">SEARCH DYNAMICS / INTERACTIVE MODEL</span><h2>Different search strategies.<br/><em>One exact reference.</em></h2><p>Simulated annealing explores uphill moves probabilistically; multi-start local search repeatedly descends through cardinality-preserving swaps.</p><div className="qf-compare-tags"><span>EXACT ENUMERATION</span><span>SIMULATED ANNEALING</span><span>LOCAL SEARCH</span></div></div><div className="qf-compare-canvas"><ComparisonScene phase={phase}/></div></div>
   <div className="qf-compare-grid">
    <section className="panel"><div className="panel-header"><div><span className="panel-overline">EXPERIMENT CONFIGURATION</span><h3>Problem & solver controls</h3></div><span className="control-badge">LOCAL CPU</span></div>
-    <div className="control-label">ASSET UNIVERSE <span>{assets.length} SELECTED</span></div><div className="asset-pills">{universe.map(a=><button key={a} className={assets.includes(a)?'asset-pill selected':'asset-pill'} onClick={()=>setAssets(v=>v.includes(a)?v.filter(x=>x!==a):[...v,a])}>{assets.includes(a)?'✓ ':''}{a}</button>)}</div>
+    <label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>All compared heuristics and the exact reference use the selected saved synthetic dataset.</small></label><div className="control-label">ASSET UNIVERSE <span>{assets.length} SELECTED</span></div><div className="asset-pills">{universe.map(a=><button key={a} className={assets.includes(a)?'asset-pill selected':'asset-pill'} onClick={()=>setAssets(v=>v.includes(a)?v.filter(x=>x!==a):[...v,a])}>{assets.includes(a)?'✓ ':''}{a}</button>)}</div>
     <div className="slider-control"><div><label>Portfolio cardinality</label><b>{cardinality}</b></div><input type="range" min="1" max={Math.max(1,assets.length-1)} value={Math.min(cardinality,Math.max(1,assets.length-1))} onChange={e=>setCardinality(+e.target.value)} disabled={assets.length<2}/></div>
     <div className="slider-control"><div><label>Independent trials</label><b>{trials}</b></div><input type="range" min="2" max="30" step="1" value={trials} onChange={e=>setTrials(+e.target.value)}/></div>
     <div className="slider-control"><div><label>Annealing steps / trial</label><b>{steps.toLocaleString()}</b></div><input type="range" min="100" max="5000" step="100" value={steps} onChange={e=>setSteps(+e.target.value)}/></div>
