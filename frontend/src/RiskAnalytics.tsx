@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, AlertTriangle, Atom, Gauge, RefreshCw, ShieldCheck, Waves } from 'lucide-react'
 import RiskScene from './RiskScene'
+type Dataset={id:string;name:string;symbols:string[];observations:number}
 type Node={symbol:string;expected_return:number;volatility:number;weight:number;risk_contribution:number;selected:boolean}
 type Edge={source:string;target:string;correlation:number;covariance:number}
 type Report={assets:string[];cardinality:number;portfolio:{weights:Record<string,number>;expected_return:number;volatility:number;variance:number};nodes:Node[];edges:Edge[];correlation_matrix:number[][];covariance_matrix:number[][];volatility_surface:number[][];surface_axes:{first_asset_weight:number[];second_asset_weight:number[]};methodology:string;caveat:string;data_mode:string}
@@ -9,14 +10,18 @@ const corrColor=(v:number)=>v>=0?'rgba(82,211,190,'+(.12+Math.abs(v)*.65)+')':'r
 export default function RiskAnalytics(){
  const [assets,setAssets]=useState(['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR'])
  const [cardinality,setCardinality]=useState(3)
+ const [datasets,setDatasets]=useState<Dataset[]>([])
+ const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
  const [report,setReport]=useState<Report|null>(null)
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
- async function load(){setBusy(true);setError('');try{const r=await fetch('/api/risk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,risk_aversion:.35})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Risk analytics failed');setReport(data)}catch(e){setError(e instanceof Error?e.message:'Unable to reach local engine')}finally{setBusy(false)}}
- useEffect(()=>{void load()},[])
+ async function load(){setBusy(true);setError('');try{const r=await fetch('/api/risk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assets,cardinality,risk_aversion:.35,dataset_id:datasetId||null})});const data=await r.json();if(!r.ok)throw new Error(data.detail??'Risk analytics failed');setReport(data)}catch(e){setError(e instanceof Error?e.message:'Unable to reach local engine')}finally{setBusy(false)}}
+ useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
+ useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(3,d.symbols.length))}},[datasetId,datasets])
+ useEffect(()=>{void load()},[assets,cardinality,datasetId])
  return <div className="qf-risk-page">
  <div className="qf-risk-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> RISK ANALYTICS / PORTFOLIO TOPOLOGY</div><h1>Risk <em>topology</em></h1><p>Inspect covariance structure, correlation relationships and Euler risk attribution across a small synthetic asset universe.</p></div><span className="qf-risk-status"><i/> LOCAL RISK ENGINE</span></div>
- <div className="qf-risk-controls panel"><div><span className="panel-overline">UNIVERSE CONFIGURATION</span><h3>Asset register</h3></div><div className="qf-risk-asset-select">{['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR'].map(a=><button key={a} className={assets.includes(a)?'active':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div><div className="qf-risk-cardinality"><label>Equal-weight basket size <b>{cardinality}</b></label><input type="range" min="1" max={Math.max(1,assets.length)} value={Math.min(cardinality,Math.max(1,assets.length))} onChange={e=>setCardinality(Number(e.target.value))} disabled={!assets.length}/><button onClick={load} disabled={busy||assets.length<2||cardinality>assets.length}>{busy?<RefreshCw size={14} className="spin"/>:<Activity size={14}/>} {busy?'Recalculating':'Recalculate risk'}</button></div>{error&&<p className="qf-risk-error"><AlertTriangle size={13}/>{error}</p>}</div>
+ <div className="qf-risk-controls panel"><div><span className="panel-overline">UNIVERSE CONFIGURATION</span><h3>Asset register</h3></div><label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Covariance, correlations and risk attribution use this saved return matrix.</small></label><div className="qf-risk-asset-select">{['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR'].map(a=><button key={a} className={assets.includes(a)?'active':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div><div className="qf-risk-cardinality"><label>Equal-weight basket size <b>{cardinality}</b></label><input type="range" min="1" max={Math.max(1,assets.length)} value={Math.min(cardinality,Math.max(1,assets.length))} onChange={e=>setCardinality(Number(e.target.value))} disabled={!assets.length}/><button onClick={load} disabled={busy||assets.length<2||cardinality>assets.length}>{busy?<RefreshCw size={14} className="spin"/>:<Activity size={14}/>} {busy?'Recalculating':'Recalculate risk'}</button></div>{error&&<p className="qf-risk-error"><AlertTriangle size={13}/>{error}</p>}</div>
  {report&&<>
  <div className="qf-risk-metrics">
  <div className="metric-card"><div className="metric-top"><span className="metric-icon"><Gauge size={16}/></span><span className="metric-trend">ANNUALIZED</span></div><div className="metric-label">Portfolio volatility</div><div className="metric-value">{pct(report.portfolio.volatility)}</div><div className="metric-change">Equal-weight selected basket</div></div>
