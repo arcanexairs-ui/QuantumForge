@@ -5,10 +5,14 @@ from itertools import combinations
 import numpy as np
 
 from quantumforge.data import sample_returns
+from quantumforge.scenarios import load_dataset
 
 
-def statistics(assets: list[str]) -> tuple[np.ndarray, np.ndarray]:
-    available, all_returns = sample_returns()
+def statistics(assets: list[str], dataset_id: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+    if dataset_id:
+        available, all_returns, _ = load_dataset(dataset_id)
+    else:
+        available, all_returns = sample_returns()
     indices = []
     for asset in assets:
         if asset not in available:
@@ -56,8 +60,8 @@ def build_qubo(assets: list[str], means: np.ndarray, covariance: np.ndarray,
 
 
 def exact_optimize(assets: list[str], cardinality: int, risk_aversion: float,
-                   penalty: float | None = None) -> dict:
-    means, covariance = statistics(assets)
+                   penalty: float | None = None, dataset_id: str | None = None) -> dict:
+    means, covariance = statistics(assets, dataset_id)
     qubo = build_qubo(assets, means, covariance, cardinality, risk_aversion, penalty)
     best: tuple[float, tuple[int, ...]] | None = None
     evaluated = 0
