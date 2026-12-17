@@ -522,3 +522,10 @@ html[data-qf-motion="off"] *,html[data-qf-motion="off"] *::before,html[data-qf-m
 .qf-workspace-failure p b{color:#d9d1ff}
 .qf-workspace-failure-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media(max-width:520px){.qf-workspace-failure-actions{width:100%;flex-direction:column}.qf-workspace-failure-actions button{width:100%;justify-content:center}}
+
+
+/* Data Foundry seed controls */
+.qf-foundry-seed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.qf-foundry-seed-row input{min-width:0}
+.qf-foundry-seed-row button{height:100%;padding:0 11px;border:1px solid #554c83;border-radius:5px;background:#211f3b;color:#c9c0ff;font:8px 'DM Mono';cursor:pointer;white-space:nowrap}
+.qf-foundry-seed-row button:hover{border-color:#a397ff;background:#2a2650}
