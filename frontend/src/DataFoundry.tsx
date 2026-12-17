@@ -12,7 +12,8 @@ export default function DataFoundry(){
  const [busy,setBusy]=useState(false),[evaluating,setEvaluating]=useState(false),[error,setError]=useState(''),[evaluation,setEvaluation]=useState<Eval|null>(null)
  async function refresh(){const r=await fetch('/api/datasets');const j=await r.json();if(!r.ok)throw Error(j.detail??'Unable to load saved datasets');setDatasets(j.datasets??[])}
  useEffect(()=>{refresh().catch(()=>setError('Local API unavailable'))},[])
- function randomizeSeed(){const value=new Uint32Array(1);crypto.getRandomValues(value);setSeed(value[0])}\n async function generate(){
+ function randomizeSeed(){const value=new Uint32Array(1);crypto.getRandomValues(value);setSeed(value[0])}
+ async function generate(){
   setBusy(true);setError('');setEvaluation(null)
   try{const r=await fetch('/api/datasets/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,assets:symbols.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),periods,seed,distribution,mean_daily:mean,volatility:vol,correlation:corr,regime_shift:regime})});const j=await r.json();if(!r.ok)throw Error(j.detail??'Generation failed');setSelected(j.id);setCardinality(Math.min(3,j.symbols.length));await refresh()}catch(e){setError(e instanceof Error?e.message:'Generation failed')}finally{setBusy(false)}
  }
