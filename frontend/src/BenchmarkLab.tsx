@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AmbientResearchScene from './AmbientResearchScene'
 import { Activity, Atom, BarChart3, Clock3, Gauge, Play, RefreshCw, ShieldCheck, Target } from 'lucide-react'
 
 type Trial = {
@@ -36,6 +37,7 @@ export default function BenchmarkLab() {
     finally { setBusy(false) }
   }
   return <div className="qf-benchmark-page">
+    <AmbientResearchScene label="CLASSICAL × QUANTUM BENCHMARK SPACE" />
     <div className="qf-benchmark-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> PERFORMANCE RESEARCH / REPEATED EXPERIMENTS</div><h1>Classical <em>vs</em> quantum</h1><p>Measure solution quality, feasibility, repeatability and runtime against an exact small-instance reference. No assumed quantum advantage.</p></div><div className="qf-benchmark-badge"><Activity size={13}/> LOCAL BENCHMARK ENGINE</div></div>
     <div className="qf-benchmark-banner"><div className="qf-benchmark-orb"><BarChart3 size={21}/></div><div><b>Evidence before advantage.</b><span>Exact enumeration checks every feasible subset. QAOA runs a noiseless NumPy p=1 statevector with seeded measurement sampling.</span></div><i>EXPERIMENT 002</i></div>
     <section className="qf-benchmark-config panel">
