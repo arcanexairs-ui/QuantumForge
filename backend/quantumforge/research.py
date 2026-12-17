@@ -195,9 +195,10 @@ def run_research(assets: list[str], cardinality: int, risk_aversion: float,
         "mixer_note": ("Ring XY exchange mixer preserves Hamming weight and starts in the feasible "
                        "cardinality subspace." if mixer == "xy" else
                        "Standard transverse-field X mixer; cardinality is encouraged by the QUBO penalty."),
+        "data_mode": "saved_synthetic_dataset" if dataset_id else "deterministic_synthetic",
         "limitations": ("Noiseless exact statevector simulation with optional readout-only bit flips. "
                         "No gate noise, decoherence, hardware execution, or quantum-advantage claim."),
     }
-    save_experiment("QAOA research run", "qaoa_research", None,
+    save_experiment("QAOA research run", "qaoa_research", dataset_id,
                     result["configuration"], result)
     return result
