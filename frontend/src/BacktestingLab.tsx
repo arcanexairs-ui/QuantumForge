@@ -15,7 +15,7 @@ const pct=(v:number)=>(v*100).toFixed(2)+'%'
 const ratio=(v:number)=>v.toFixed(2)
 const cash=(v:number)=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(v)
 export default function BacktestingLab(){
-  const universe=['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
+  const defaultUniverse=['AURORA','NOVA','PULSE','ORBIT','HELIX','VECTOR']
   const [assets,setAssets]=useState(['AURORA','NOVA','PULSE','ORBIT'])
   const [datasets,setDatasets]=useState<Dataset[]>([])
   const [datasetId,setDatasetId]=useState(()=>localStorage.getItem('qf-active-dataset')??'')
@@ -27,7 +27,10 @@ export default function BacktestingLab(){
   const [error,setError]=useState('')
   const [result,setResult]=useState<Result|null>(null)
   useEffect(()=>{fetch('/api/datasets').then(r=>r.json()).then(d=>setDatasets(d.datasets??[])).catch(()=>setDatasets([]))},[])
-  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){setAssets(d.symbols);setCardinality(Math.min(2,d.symbols.length));setResult(null)}},[datasetId,datasets])
+  const activeDataset=datasets.find(x=>x.id===datasetId)
+  const universe=activeDataset?activeDataset.symbols.slice(0,8):defaultUniverse
+  const maxPeriods=activeDataset?Math.min(504,activeDataset.observations):504
+  useEffect(()=>{const d=datasets.find(x=>x.id===datasetId);if(d){const supported=d.symbols.slice(0,8);setAssets(supported);setCardinality(Math.min(2,supported.length));setPeriods(Math.max(60,Math.min(252,d.observations,504)));setResult(null)}},[datasetId,datasets])
   async function execute(){
     setBusy(true);setError('')
     try{
@@ -45,9 +48,9 @@ export default function BacktestingLab(){
     <section className="panel qf-backtest-config">
       <div className="panel-header"><div><span className="panel-overline">EXPERIMENT DESIGN</span><h3>Backtest configuration</h3></div><span className="control-badge"><ShieldCheck size={12}/> LOCAL & REPRODUCIBLE</span></div>
       <div className="qf-backtest-controls">
-        <label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Backtest paths will be sampled from this saved synthetic dataset.</small></label><div className="qf-backtest-universe"><label>ASSET UNIVERSE <span>{assets.length} SELECTED</span></label><div>{universe.map(a=><button key={a} className={assets.includes(a)?'selected':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div></div>
+        <label className="qf-dataset-selector">ACTIVE DATASET<select value={datasetId} onChange={e=>{const id=e.target.value;setDatasetId(id);if(id)localStorage.setItem('qf-active-dataset',id);else localStorage.removeItem('qf-active-dataset')}}><option value="">Default deterministic universe</option>{datasets.map(d=><option key={d.id} value={d.id}>{d.name} · {d.observations} obs</option>)}</select><small>Backtest paths will be sampled from this saved synthetic dataset. {activeDataset&&activeDataset.symbols.length>8?'The backtest engine supports up to 8 assets; the first 8 dataset symbols are available here.':''}</small></label><div className="qf-backtest-universe"><label>ASSET UNIVERSE <span>{assets.length} SELECTED</span></label><div>{universe.map(a=><button key={a} className={assets.includes(a)?'selected':''} onClick={()=>setAssets(cur=>cur.includes(a)?cur.filter(x=>x!==a):[...cur,a])}>{a}</button>)}</div></div>
         <div className="qf-backtest-slider"><label>STRATEGY CARDINALITY <b>{cardinality}</b></label><input type="range" min="1" max={Math.max(1,assets.length)} value={Math.min(cardinality,Math.max(1,assets.length))} disabled={!assets.length} onChange={e=>setCardinality(Number(e.target.value))}/><small>Uses the first {cardinality} selected assets as an equal-weight basket.</small></div>
-        <div className="qf-backtest-slider"><label>SIMULATION WINDOW <b>{periods} DAYS</b></label><input type="range" min="60" max="504" step="21" value={periods} onChange={e=>setPeriods(Number(e.target.value))}/><small>Trading-day observations · annualization = 252 days.</small></div>
+        <div className="qf-backtest-slider"><label>SIMULATION WINDOW <b>{periods} DAYS</b></label><input type="range" min="60" max={Math.max(60,maxPeriods)} step="1" value={Math.min(periods,Math.max(60,maxPeriods))} onChange={e=>setPeriods(Number(e.target.value))}/><small>Trading-day observations · annualization = 252 days. {activeDataset?`${activeDataset.observations} observations available in this dataset.`:'Default synthetic path supports up to 504 observations.'}</small></div>
         <div className="qf-backtest-slider"><label>REBALANCE INTERVAL <b>{rebalance} DAYS</b></label><input type="range" min="1" max="63" value={rebalance} onChange={e=>setRebalance(Number(e.target.value))}/><small>Both portfolios reset to equal weights at this interval.</small></div>
         <div className="qf-backtest-slider"><label>STARTING SIMULATION CAPITAL <b>₹{cash(capital)}</b></label><input type="range" min="10000" max="1000000" step="10000" value={capital} onChange={e=>setCapital(Number(e.target.value))}/><small>Illustrative units only; no funds are used.</small></div>
       </div>
