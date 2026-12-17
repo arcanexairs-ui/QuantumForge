@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, Atom, Camera, CircleDot, Cpu, Focus, Maximize2, Orbit, RotateCcw, Scan, Waves } from 'lucide-react'
+import { Atom, CircleDot, Cpu, Focus, Orbit, RotateCcw, Scan, Waves } from 'lucide-react'
 import QuantumScene from './QuantumScene'
 
 type Gate = { id: string; label: string; kind: string; x: number; y: number; color: string; detail: string }
