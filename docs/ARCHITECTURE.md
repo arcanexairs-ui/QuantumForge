@@ -57,3 +57,14 @@ The basket uses the first `cardinality` assets in the submitted ordered asset li
 The `POST /api/backtest` endpoint simulates an equal-weight basket containing the first cardinality assets in the submitted ordered list and compares it with an equal-weight benchmark containing the full submitted universe. Both portfolios experience daily weight drift and rebalance to equal weights at the configured interval. The response includes cumulative value paths, drawdowns, 21-day rolling annualized volatility, total return, CAGR, annualized volatility, Sharpe ratio, Sortino ratio, and maximum drawdown.
 
 The simulation uses deterministic synthetic returns, 252-day annualization, a 2% annual risk-free-rate assumption, and an illustrative starting capital amount. The strategy is intentionally a transparent equal-weight baseline rather than an optimizer-generated allocation. It excludes transaction costs, taxes, slippage, liquidity constraints, and market impact. The user interface labels the experiment as synthetic and educational; its output must not be interpreted as actual historical performance or investment guidance.
+
+
+## Data Foundry and experiment persistence
+
+The Data Foundry creates local synthetic datasets from configurable asset labels, observation count, random seed, normal or Student-t return distributions, daily mean, daily volatility, equicorrelation, and an optional second-half volatility regime shift. It validates that the equicorrelation matrix is positive semidefinite for the selected asset count. Datasets are persisted in a local SQLite database at the repository root and can be listed and replayed.
+
+The `POST /api/datasets/evaluate` endpoint loads a saved generated dataset and computes its exact cardinality-constrained classical optimum using the same QUBO formulation as the baseline optimizer. It derives means and covariance from the selected dataset itself rather than silently falling back to the default fixed-seed data. This makes it possible to test model behaviour across fresh seeded scenarios and distributions.
+
+The Experiment Registry persists named run configurations and JSON results in SQLite. Dataset evaluation results are automatically recorded by the Data Foundry UI. Additional optimizer, QAOA, benchmark, risk, and backtest workflows can be wired into the same registry in subsequent integration work. The database is local and should be backed up if experiment records need to be retained.
+
+Generated data remains synthetic. Heavy-tail distributions and regime shifts are stress-test assumptions, not realistic market forecasts. No real securities or investment recommendations are represented.
